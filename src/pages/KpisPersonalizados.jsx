@@ -29,8 +29,12 @@ export default function KpisPersonalizados() {
 
             <div style={styles.acciones}>
                 {acciones.map(({ id, label, Icon }) => (
-                    <button key={id} disabled aria-disabled="true"
-                        title="Disponible próximamente" style={styles.btn}>
+                    <button
+                        key={id}
+                        disabled
+                        aria-disabled="true"
+                        title="Disponible próximamente"
+                        style={styles.btn}>
                         <Icon size={15} />
                         {label}
                         <span style={styles.pronto}>
@@ -57,14 +61,8 @@ export default function KpisPersonalizados() {
 const styles = {
     container: { display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' },
     aviso: { display: 'flex', alignItems: 'center', gap: 'var(--space-4)' },
-    avisoTitulo: {
-        margin: 0, fontWeight: 'var(--font-semibold)',
-        color: 'var(--text-primary)',
-    },
-    avisoTexto: {
-        margin: '2px 0 0 0', fontSize: 'var(--text-sm)',
-        color: 'var(--text-muted)',
-    },
+    avisoTitulo: { margin: 0, fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' },
+    avisoTexto: { margin: '2px 0 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' },
     acciones: { display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' },
     btn: {
         display: 'flex', alignItems: 'center', gap: 8,
@@ -80,26 +78,14 @@ const styles = {
         borderRadius: 'var(--radius-full)',
         backgroundColor: 'var(--bg-overlay)', color: 'var(--text-muted)',
     },
-    subtitulo: {
-        margin: 0, fontSize: 'var(--text-base)',
-        color: 'var(--text-secondary)',
-    },
+    subtitulo: { margin: 0, fontSize: 'var(--text-base)', color: 'var(--text-secondary)' },
     grid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))',
         gap: 'var(--space-4)',
     },
     ejemplo: { opacity: 0.55, pointerEvents: 'none' },
-    ejNombre: {
-        margin: 0, fontWeight: 'var(--font-semibold)',
-        color: 'var(--text-primary)',
-    },
-    ejDesc: {
-        margin: '4px 0 12px 0', fontSize: 'var(--text-sm)',
-        color: 'var(--text-muted)',
-    },
-    ejValor: {
-        margin: 0, fontSize: 'var(--text-3xl)',
-        fontWeight: 'var(--font-bold)', color: 'var(--text-disabled)',
-    },
+    ejNombre: { margin: 0, fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' },
+    ejDesc: { margin: '4px 0 12px 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' },
+    ejValor: { margin: 0, fontSize: 'var(--text-3xl)', fontWeight: 'var(--font-bold)', color: 'var(--text-disabled)' },
 };

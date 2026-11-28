@@ -1,6 +1,8 @@
 import { useSearchParams } from 'react-router-dom';
 import { BarChart3, Star } from 'lucide-react';
 import Ventas from './Ventas';
+import { BarChart3, Star, Sliders } from 'lucide-react';
+import KpisPersonalizados from './KpisPersonalizados';
 
 export default function Dashboard() {
     const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
@@ -12,9 +14,12 @@ export default function Dashboard() {
     const porDefecto = puedeVentas ? 'ventas' : 'calificaciones';
     const vista = params.get('vista') || porDefecto;
 
+    const puedePersonalizar = usuario.rol === 'ADMIN';
+
     const tabs = [
         puedeVentas && { id: 'ventas', label: 'Ventas', Icon: BarChart3 },
         puedeCalif && { id: 'calificaciones', label: 'Calificaciones', Icon: Star },
+        puedePersonalizar && { id: 'personalizados', label: 'Personalizados', Icon: Sliders },
     ].filter(Boolean);
 
     return (
@@ -57,6 +62,7 @@ export default function Dashboard() {
                     Calificaciones: en construcción.
                 </p>
             )}
+            {vista === 'personalizados' && puedePersonalizar && <KpisPersonalizados />}
         </div>
     );
 }

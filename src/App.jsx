@@ -33,7 +33,7 @@ export default function App() {
 
                     {/* Privadas con layout */}
                     <Route path="/dashboard" element={
-                        <PrivateRoute roles={['ADMIN', 'CAJERO']}>
+                        <PrivateRoute roles={['ADMIN', 'CAJERO', 'SUPERVISOR']}>
                             <AppWithLayout><Dashboard /></AppWithLayout>
                         </PrivateRoute>
                     } />

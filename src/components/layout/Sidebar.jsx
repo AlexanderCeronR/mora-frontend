@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 const navItems = [
-    { path: '/dashboard',  label: 'Dashboard',  icon: LayoutDashboard, roles: ['ADMIN', 'CAJERO'] },
+    { path: '/dashboard',  label: 'KPIs',  icon: LayoutDashboard, roles: ['ADMIN', 'CAJERO', 'SUPERVISOR'] },
     { path: '/supervisor', label: 'Supervisor', icon: ClipboardList,   roles: ['ADMIN', 'SUPERVISOR'] },
     { path: '/mesas',      label: 'Mesas',      icon: Table2,          roles: ['ADMIN', 'MESERO', 'CAJERO', 'SUPERVISOR'] },
     { path: '/menu',       label: 'Menú',       icon: UtensilsCrossed, roles: ['ADMIN', 'MESERO', 'CAJERO', 'SUPERVISOR'] },

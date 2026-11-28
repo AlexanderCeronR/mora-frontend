@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
 
 const titulos = {
-    '/dashboard':  { titulo: 'Dashboard',  sub: 'Métricas y análisis' },
+    '/dashboard':  { titulo: 'KPIs',  sub: 'Ventas y Satisfacción' },
     '/mesas':      { titulo: 'Mesas',      sub: 'Estado del salón' },
     '/menu':       { titulo: 'Menú',       sub: 'Productos y categorías' },
     '/pedidos':    { titulo: 'Pedidos',    sub: 'Gestión de órdenes' },

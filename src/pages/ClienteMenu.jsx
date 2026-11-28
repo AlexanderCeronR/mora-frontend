@@ -7,7 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import {
     ShoppingBag, Plus, Minus, CheckCircle, Clock,
     UtensilsCrossed, Salad, GlassWater, CakeSlice, Utensils,
-    ChefHat, PackageCheck, Receipt, Hourglass
+    ChefHat, PackageCheck, Receipt, Hourglass, Star
 } from 'lucide-react';
 
 const categorias = ['TODOS', 'PLATO FUERTE', 'ENTRADA', 'BEBIDA', 'POSTRE'];
@@ -35,14 +35,20 @@ export default function ClienteMenu() {
     const [carrito, setCarrito] = useState({});
     const [filtro, setFiltro] = useState('TODOS');
     const [vista, setVista] = useState('MENU');
-    // MENU = ver productos
-    // CONFIRMACION = resumen antes de enviar
-    // ESTADO = ver estado del pedido
     const [estadoPedido, setEstadoPedido] = useState(null);
     const [loading, setLoading] = useState(true);
     const [enviando, setEnviando] = useState(false);
 
     const tokenKey = `mora_token_mesa_${mesaId}`;
+
+    // Calificación
+    const [estrellas, setEstrellas] = useState(0);
+    const [comentario, setComentario] = useState('');
+    const [enviandoCal, setEnviandoCal] = useState(false);
+    const [calOculta, setCalOculta] = useState(() => {
+        try { return localStorage.getItem(`${tokenKey}_cal`) === '1'; }
+        catch { return false; }
+    });
 
     const cargarEstado = useCallback(async (token) => {
         try {
@@ -131,6 +137,11 @@ export default function ClienteMenu() {
             );
 
             localStorage.setItem(tokenKey, res.data.tokenCliente);
+            // Pedido nuevo: reinicia la calificación
+            try { localStorage.removeItem(`${tokenKey}_cal`); } catch {}
+            setCalOculta(false);
+            setEstrellas(0);
+            setComentario('');
 
             setCarrito({});
             setVista('ESTADO');
@@ -141,6 +152,29 @@ export default function ClienteMenu() {
         } finally {
             setEnviando(false);
         }
+    };
+
+    const enviarCalificacion = async () => {
+        if (!estrellas) return;
+        setEnviandoCal(true);
+        try {
+            const token = localStorage.getItem(tokenKey);
+            await axiosClient.post(
+                `/publico/pedido/${token}/calificacion`,
+                { puntuacion: estrellas, comentario }
+            );
+            showToast('¡Gracias por tu opinión!', 'success');
+            cargarEstado(token);
+        } catch {
+            showToast('No se pudo enviar la calificación', 'error');
+        } finally {
+            setEnviandoCal(false);
+        }
+    };
+
+    const ocultarCalificacion = () => {
+        try { localStorage.setItem(`${tokenKey}_cal`, '1'); } catch {}
+        setCalOculta(true);
     };
 
     const productosFiltrados = productos.filter(p =>
@@ -501,6 +535,65 @@ export default function ClienteMenu() {
                             </div>
                         </div>
 
+                        {/* Calificación (opcional, solo pedidos pagados) */}
+                        {estadoPedido?.estado === 'PAGADO' && !calOculta && (
+                            estadoPedido?.calificado ? (
+                                <p style={styles.calGracias}>
+                                    Gracias por calificarnos.
+                                </p>
+                            ) : (
+                                <div style={styles.calCard}>
+                                    <p style={styles.calTitulo}>
+                                        ¿Cómo estuvo tu experiencia?
+                                    </p>
+                                    <div style={styles.calEstrellas}>
+                                        {[1, 2, 3, 4, 5].map(n => (
+                                            <button
+                                                key={n}
+                                                onClick={() => setEstrellas(n)}
+                                                aria-label={`${n} estrellas`}
+                                                style={styles.calEstrellaBtn}>
+                                                <Star
+                                                    size={30}
+                                                    fill={n <= estrellas
+                                                        ? 'var(--color-warning)'
+                                                        : 'none'}
+                                                    color={n <= estrellas
+                                                        ? 'var(--color-warning)'
+                                                        : 'var(--text-muted)'} />
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {estrellas > 0 && (
+                                        <>
+                                            <textarea
+                                                value={comentario}
+                                                onChange={e =>
+                                                    setComentario(e.target.value)}
+                                                maxLength={500}
+                                                rows={3}
+                                                placeholder="Cuéntanos más (opcional)"
+                                                style={styles.calTexto} />
+                                            <button
+                                                onClick={enviarCalificacion}
+                                                disabled={enviandoCal}
+                                                style={styles.calEnviar}>
+                                                {enviandoCal
+                                                    ? 'Enviando...' : 'Enviar'}
+                                            </button>
+                                        </>
+                                    )}
+
+                                    <button
+                                        onClick={ocultarCalificacion}
+                                        style={styles.calAhoraNo}>
+                                        Ahora no
+                                    </button>
+                                </div>
+                            )
+                        )}
+
                         <div style={styles.pollingInfo}>
                             <Clock size={12} color="var(--text-muted)" />
                             <span style={styles.pollingTxt}>
@@ -548,16 +641,8 @@ const styles = {
         top: 0,
         zIndex: 10,
     },
-    headerLogo: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-    },
-    headerRight: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-    },
+    headerLogo: { display: 'flex', alignItems: 'center', gap: '10px' },
+    headerRight: { display: 'flex', alignItems: 'center', gap: '10px' },
     logoIcon: {
         width: '34px',
         height: '34px',
@@ -578,11 +663,7 @@ const styles = {
         margin: 0,
         lineHeight: 1.2,
     },
-    mesaText: {
-        color: 'var(--text-muted)',
-        fontSize: '12px',
-        margin: 0,
-    },
+    mesaText: { color: 'var(--text-muted)', fontSize: '12px', margin: 0 },
     carritoBtn: {
         display: 'flex',
         alignItems: 'center',
@@ -653,11 +734,7 @@ const styles = {
         color: 'white',
         borderColor: 'transparent',
     },
-    grid: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-    },
+    grid: { display: 'flex', flexDirection: 'column', gap: '12px' },
     productoCard: {
         display: 'flex',
         alignItems: 'center',
@@ -667,9 +744,7 @@ const styles = {
         borderRadius: '12px',
         border: '1px solid var(--border-subtle)',
     },
-    productoMedia: {
-        flexShrink: 0,
-    },
+    productoMedia: { flexShrink: 0 },
     productoImagen: {
         width: '64px',
         height: '64px',
@@ -687,9 +762,7 @@ const styles = {
         alignItems: 'center',
         justifyContent: 'center',
     },
-    productoInfo: {
-        flex: 1,
-    },
+    productoInfo: { flex: 1, minWidth: 0 },
     productoNombre: {
         fontSize: '15px',
         fontWeight: '600',
@@ -708,9 +781,7 @@ const styles = {
         color: 'var(--cliente-price)',
         margin: 0,
     },
-    productoAccion: {
-        flexShrink: 0,
-    },
+    productoAccion: { flexShrink: 0 },
     agregarBtn: {
         display: 'flex',
         alignItems: 'center',
@@ -769,11 +840,7 @@ const styles = {
         boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
         zIndex: 50,
     },
-    carritoItems: {
-        fontSize: '13px',
-        color: 'var(--text-secondary)',
-        margin: 0,
-    },
+    carritoItems: { fontSize: '13px', color: 'var(--text-secondary)', margin: 0 },
     carritoTotal: {
         fontSize: '18px',
         fontWeight: '700',
@@ -813,12 +880,7 @@ const styles = {
         border: '1px solid var(--border-subtle)',
         gap: '12px',
     },
-    resumenLeft: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        flex: 1,
-    },
+    resumenLeft: { display: 'flex', alignItems: 'center', gap: '12px', flex: 1 },
     resumenIcono: {
         width: '44px',
         height: '44px',
@@ -830,11 +892,7 @@ const styles = {
         flexShrink: 0,
         overflow: 'hidden',
     },
-    resumenImagen: {
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-    },
+    resumenImagen: { width: '100%', height: '100%', objectFit: 'cover' },
     resumenNombre: {
         fontSize: '14px',
         fontWeight: '600',
@@ -868,20 +926,13 @@ const styles = {
         border: '1px solid var(--border-default)',
         marginBottom: '20px',
     },
-    totalLabel: {
-        fontSize: '16px',
-        color: 'var(--text-secondary)',
-    },
+    totalLabel: { fontSize: '16px', color: 'var(--text-secondary)' },
     totalValor: {
         fontSize: '24px',
         fontWeight: '700',
         color: 'var(--cliente-price)',
     },
-    confirmBtns: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '10px',
-    },
+    confirmBtns: { display: 'flex', flexDirection: 'column', gap: '10px' },
     volverBtn: {
         padding: '12px',
         borderRadius: '10px',
@@ -1014,14 +1065,8 @@ const styles = {
         justifyContent: 'space-between',
         alignItems: 'center',
     },
-    pedidoResumenNombre: {
-        fontSize: '13px',
-        color: 'var(--text-secondary)',
-    },
-    pedidoResumenSubtotal: {
-        fontSize: '13px',
-        color: 'var(--text-muted)',
-    },
+    pedidoResumenNombre: { fontSize: '13px', color: 'var(--text-secondary)' },
+    pedidoResumenSubtotal: { fontSize: '13px', color: 'var(--text-muted)' },
     pedidoResumenTotal: {
         display: 'flex',
         justifyContent: 'space-between',
@@ -1033,13 +1078,61 @@ const styles = {
         fontWeight: '600',
         color: 'var(--text-secondary)',
     },
-    pollingInfo: {
+    calCard: {
+        width: '100%',
+        boxSizing: 'border-box',
+        padding: '16px',
+        borderRadius: '12px',
+        border: '1px solid var(--border-subtle)',
+        backgroundColor: 'var(--cliente-card)',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
-        gap: '6px',
+        gap: '10px',
     },
-    pollingTxt: {
-        fontSize: '11px',
-        color: 'var(--text-disabled)',
+    calTitulo: {
+        fontSize: '14px',
+        fontWeight: '600',
+        color: 'var(--text-primary)',
+        margin: 0,
     },
+    calEstrellas: { display: 'flex', gap: '4px' },
+    calEstrellaBtn: {
+        background: 'none',
+        border: 'none',
+        cursor: 'pointer',
+        padding: '2px',
+    },
+    calTexto: {
+        width: '100%',
+        boxSizing: 'border-box',
+        padding: '10px',
+        borderRadius: '8px',
+        border: '1px solid var(--border-default)',
+        backgroundColor: 'var(--cliente-chip)',
+        color: 'var(--text-primary)',
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '16px',
+        resize: 'none',
+    },
+    calEnviar: {
+        width: '100%',
+        padding: '10px',
+        borderRadius: '8px',
+        border: 'none',
+        background: 'var(--cliente-brand)',
+        color: 'white',
+        fontWeight: '600',
+        cursor: 'pointer',
+    },
+    calAhoraNo: {
+        background: 'none',
+        border: 'none',
+        color: 'var(--text-muted)',
+        fontSize: '12px',
+        cursor: 'pointer',
+    },
+    calGracias: { fontSize: '13px', color: 'var(--text-muted)', margin: 0 },
+    pollingInfo: { display: 'flex', alignItems: 'center', gap: '6px' },
+    pollingTxt: { fontSize: '11px', color: 'var(--text-disabled)' },
 };

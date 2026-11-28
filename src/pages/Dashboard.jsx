@@ -1,7 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
-import { BarChart3, Star } from 'lucide-react';
-import Ventas from './Ventas';
 import { BarChart3, Star, Sliders } from 'lucide-react';
+import Ventas from './Ventas';
 import KpisPersonalizados from './KpisPersonalizados';
 
 export default function Dashboard() {

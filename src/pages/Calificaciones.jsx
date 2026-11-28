@@ -22,12 +22,13 @@ const ESTADOS = {
     RESUELTA: { label: 'Resuelta', badge: 'success' },
 };
 
-// Color de celda según promedio (1 a 5): rojo -> amarillo -> verde
+// Escala sobria: rojo -> ámbar -> verde
+const ESCALA = ['#c0392b', '#d9822b', '#d4b02a', '#7fae3f', '#2f9e5b'];
+
 const colorCelda = (prom) => {
-    if (prom == null) return 'var(--bg-elevated)';
-    const t = Math.max(0, Math.min(1, (prom - 1) / 4));
-    const hue = t * 120;
-    return `hsl(${hue}, 65%, 42%)`;
+    if (prom == null) return 'transparent';
+    const pos = Math.max(0, Math.min(1, (prom - 1) / 4)) * (ESCALA.length - 1);
+    return ESCALA[Math.round(pos)];
 };
 
 const estrellas = (n) => (
@@ -40,6 +41,54 @@ const estrellas = (n) => (
     </span>
 );
 
+function Celda({ dato }) {
+    const vacio = dato?.promedio == null;
+    return (
+        <div
+            title={vacio
+                ? 'Sin datos'
+                : `Promedio ${dato.promedio.toFixed(1)} · ${dato.conteo} calificación${dato.conteo !== 1 ? 'es' : ''}`}
+            style={{
+                width: 38,
+                height: 38,
+                borderRadius: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 11,
+                fontWeight: 600,
+                background: vacio ? 'transparent' : colorCelda(dato.promedio),
+                border: vacio
+                    ? '1px dashed var(--border-default)'
+                    : '1px solid transparent',
+                color: vacio ? 'var(--text-disabled)' : '#fff',
+                opacity: vacio
+                    ? 0.6
+                    : 0.45 + Math.min(1, dato.conteo / 5) * 0.55,
+                margin: '0 auto',
+            }}>
+            {vacio ? '' : dato.promedio.toFixed(1)}
+        </div>
+    );
+}
+
+function Leyenda() {
+    return (
+        <div style={{
+            display: 'flex', alignItems: 'center', gap: 8,
+            fontSize: 11, color: 'var(--text-muted)', flexWrap: 'wrap',
+        }}>
+            <span>1</span>
+            <div style={{
+                width: 110, height: 8, borderRadius: 999,
+                background: `linear-gradient(90deg, ${ESCALA.join(',')})`,
+            }} />
+            <span>5</span>
+            <span style={{ marginLeft: 8 }}>· Opacidad = volumen de datos</span>
+        </div>
+    );
+}
+
 export default function Calificaciones() {
     const [resumen, setResumen] = useState(null);
     const [lista, setLista] = useState([]);
@@ -48,7 +97,7 @@ export default function Calificaciones() {
     const [filtros, setFiltros] = useState({
         puntuacion: '', estado: '', desde: '', hasta: '',
     });
-    const [gestion, setGestion] = useState(null); // calificación abierta
+    const [gestion, setGestion] = useState(null);
     const [formGestion, setFormGestion] = useState({ estado: '', nota: '' });
 
     const cargar = useCallback(async () => {
@@ -81,8 +130,8 @@ export default function Calificaciones() {
 
     const guardarGestion = async () => {
         try {
-            await axiosClient.patch(`/calificaciones/${gestion.id}/gestion`,
-                formGestion);
+            await axiosClient.patch(
+                `/calificaciones/${gestion.id}/gestion`, formGestion);
             showToast('Seguimiento actualizado', 'success');
             setGestion(null);
             cargar();
@@ -104,7 +153,6 @@ export default function Calificaciones() {
         { label: 'Pendientes PQRS', valor: resumen?.pendientes || 0, Icon: AlertCircle },
     ];
 
-    // Datos del mapa de calor
     const celdasDia = resumen?.mapaCalorDia || [];
     const celdaDia = (dia, franja) =>
         celdasDia.find(c => c.dia === dia && c.franja === franja);
@@ -201,26 +249,12 @@ export default function Calificaciones() {
                                     <tbody>
                                         {DIAS.map((d, i) => (
                                             <tr key={d}>
-                                                <td style={styles.th}>{d}</td>
-                                                {FRANJAS.map(f => {
-                                                    const c = celdaDia(i + 1, f.id);
-                                                    return (
-                                                        <td key={f.id} style={styles.tdWrap}>
-                                                            <div title={c?.conteo
-                                                                ? `${c.conteo} calificaciones`
-                                                                : 'Sin datos'}
-                                                                style={{
-                                                                    ...styles.celda,
-                                                                    background: colorCelda(c?.promedio),
-                                                                    color: c?.promedio == null
-                                                                        ? 'var(--text-disabled)' : 'white',
-                                                                }}>
-                                                                {c?.promedio != null
-                                                                    ? c.promedio.toFixed(1) : '·'}
-                                                            </div>
-                                                        </td>
-                                                    );
-                                                })}
+                                                <td style={styles.thFila}>{d}</td>
+                                                {FRANJAS.map(f => (
+                                                    <td key={f.id} style={styles.tdWrap}>
+                                                        <Celda dato={celdaDia(i + 1, f.id)} />
+                                                    </td>
+                                                ))}
                                             </tr>
                                         ))}
                                     </tbody>
@@ -238,35 +272,22 @@ export default function Calificaciones() {
                                     <tbody>
                                         {meseros.map(m => (
                                             <tr key={m}>
-                                                <td style={styles.th}>{m}</td>
-                                                {DIAS.map((d, i) => {
-                                                    const c = celdaMesero(m, i + 1);
-                                                    return (
-                                                        <td key={d} style={styles.tdWrap}>
-                                                            <div title={c?.conteo
-                                                                ? `${c.conteo} calificaciones`
-                                                                : 'Sin datos'}
-                                                                style={{
-                                                                    ...styles.celda,
-                                                                    background: colorCelda(c?.promedio),
-                                                                    color: c?.promedio == null
-                                                                        ? 'var(--text-disabled)' : 'white',
-                                                                }}>
-                                                                {c?.promedio != null
-                                                                    ? c.promedio.toFixed(1) : '·'}
-                                                            </div>
-                                                        </td>
-                                                    );
-                                                })}
+                                                <td style={styles.thFila}>{m}</td>
+                                                {DIAS.map((d, i) => (
+                                                    <td key={d} style={styles.tdWrap}>
+                                                        <Celda dato={celdaMesero(m, i + 1)} />
+                                                    </td>
+                                                ))}
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                             )}
                         </div>
+
+                        <Leyenda />
                         <p style={styles.nota}>
-                            Rojo = baja satisfacción, verde = alta. Con pocas
-                            calificaciones por celda, interpreta con cautela.
+                            Con pocas calificaciones por celda, interpreta con cautela.
                         </p>
                     </Card>
                 </div>
@@ -301,7 +322,11 @@ export default function Calificaciones() {
             {/* Listado */}
             <div style={styles.lista}>
                 {lista.length === 0 && (
-                    <Card><p style={styles.vacio}>No hay calificaciones con esos filtros.</p></Card>
+                    <Card>
+                        <p style={styles.vacio}>
+                            No hay calificaciones con esos filtros.
+                        </p>
+                    </Card>
                 )}
                 {lista.map(c => {
                     const est = ESTADOS[c.estadoGestion] || ESTADOS.NO_APLICA;
@@ -408,7 +433,7 @@ const styles = {
         fontWeight: 'var(--font-bold)', color: 'var(--text-primary)',
     },
     dosCol: {
-        display: 'grid', gridTemplateColumns: '1fr 2fr',
+        display: 'grid', gridTemplateColumns: '1fr 1.6fr',
         gap: 'var(--space-4)', alignItems: 'start',
     },
     card: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', minWidth: 0 },
@@ -439,18 +464,32 @@ const styles = {
         background: 'var(--gradient-primary)', color: 'white',
         border: '1px solid transparent',
     },
-    tabla: { borderCollapse: 'separate', borderSpacing: 3, width: '100%' },
+    tabla: {
+        borderCollapse: 'separate',
+        borderSpacing: 4,
+        margin: '0 auto',
+        width: 'auto',
+    },
     th: {
-        fontSize: 'var(--text-xs)', color: 'var(--text-muted)',
-        fontWeight: 'var(--font-medium)', textAlign: 'center',
-        padding: '2px 4px', whiteSpace: 'nowrap',
+        fontSize: 11,
+        color: 'var(--text-muted)',
+        fontWeight: 'var(--font-medium)',
+        textAlign: 'center',
+        padding: '0 2px 4px',
+        whiteSpace: 'nowrap',
+    },
+    thFila: {
+        fontSize: 11,
+        color: 'var(--text-muted)',
+        fontWeight: 'var(--font-medium)',
+        textAlign: 'right',
+        padding: '0 8px 0 0',
+        whiteSpace: 'nowrap',
+        maxWidth: 110,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
     },
     tdWrap: { padding: 0 },
-    celda: {
-        minWidth: 44, height: 34, borderRadius: 6,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 'var(--text-xs)', fontWeight: 'var(--font-semibold)',
-    },
     filtros: { display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' },
     input: {
         padding: '9px 12px', borderRadius: 'var(--radius-md)',

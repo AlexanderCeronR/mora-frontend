@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { BarChart3, Star, Sliders } from 'lucide-react';
 import Ventas from './Ventas';
 import KpisPersonalizados from './KpisPersonalizados';
+import Calificaciones from './Calificaciones';
 
 export default function Dashboard() {
     const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
@@ -56,11 +57,7 @@ export default function Dashboard() {
             )}
 
             {vista === 'ventas' && puedeVentas && <Ventas />}
-            {vista === 'calificaciones' && puedeCalif && (
-                <p style={{ color: 'var(--text-muted)' }}>
-                    Calificaciones: en construcción.
-                </p>
-            )}
+            {vista === 'calificaciones' && puedeCalif && <Calificaciones />}
             {vista === 'personalizados' && puedePersonalizar && <KpisPersonalizados />}
         </div>
     );

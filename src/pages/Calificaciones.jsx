@@ -49,14 +49,15 @@ function Celda({ dato }) {
                 ? 'Sin datos'
                 : `Promedio ${dato.promedio.toFixed(1)} · ${dato.conteo} calificación${dato.conteo !== 1 ? 'es' : ''}`}
             style={{
-                width: 38,
-                height: 38,
-                borderRadius: 8,
+                width: '100%',
+                minWidth: 56,
+                height: 46,
+                borderRadius: 10,
                 display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: 11,
-                fontWeight: 600,
+                lineHeight: 1.1,
                 background: vacio ? 'transparent' : colorCelda(dato.promedio),
                 border: vacio
                     ? '1px dashed var(--border-default)'
@@ -64,10 +65,19 @@ function Celda({ dato }) {
                 color: vacio ? 'var(--text-disabled)' : '#fff',
                 opacity: vacio
                     ? 0.6
-                    : 0.45 + Math.min(1, dato.conteo / 5) * 0.55,
-                margin: '0 auto',
+                    : 0.55 + Math.min(1, dato.conteo / 5) * 0.45,
+                boxSizing: 'border-box',
             }}>
-            {vacio ? '' : dato.promedio.toFixed(1)}
+            {vacio ? '' : (
+                <>
+                    <span style={{ fontSize: 15, fontWeight: 700 }}>
+                        {dato.promedio.toFixed(1)}
+                    </span>
+                    <span style={{ fontSize: 10, opacity: 0.85 }}>
+                        {dato.conteo} {dato.conteo === 1 ? 'voto' : 'votos'}
+                    </span>
+                </>
+            )}
         </div>
     );
 }
@@ -234,55 +244,57 @@ export default function Calificaciones() {
                         </div>
 
                         <div style={{ overflowX: 'auto' }}>
-                            {mapa === 'DIA' ? (
-                                <table style={styles.tabla}>
-                                    <thead>
-                                        <tr>
-                                            <th />
-                                            {FRANJAS.map(f => (
-                                                <th key={f.id} style={styles.th}>
-                                                    {f.label}
-                                                </th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {DIAS.map((d, i) => (
-                                            <tr key={d}>
-                                                <td style={styles.thFila}>{d}</td>
+                            <div style={{ minWidth: 420 }}>
+                                {mapa === 'DIA' ? (
+                                    <table style={styles.tabla}>
+                                        <thead>
+                                            <tr>
+                                                <th style={styles.thFila} />
                                                 {FRANJAS.map(f => (
-                                                    <td key={f.id} style={styles.tdWrap}>
-                                                        <Celda dato={celdaDia(i + 1, f.id)} />
-                                                    </td>
+                                                    <th key={f.id} style={styles.th}>
+                                                        {f.label}
+                                                    </th>
                                                 ))}
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            ) : (
-                                <table style={styles.tabla}>
-                                    <thead>
-                                        <tr>
-                                            <th />
-                                            {DIAS.map(d => (
-                                                <th key={d} style={styles.th}>{d}</th>
+                                        </thead>
+                                        <tbody>
+                                            {DIAS.map((d, i) => (
+                                                <tr key={d}>
+                                                    <td style={styles.thFila}>{d}</td>
+                                                    {FRANJAS.map(f => (
+                                                        <td key={f.id} style={styles.tdWrap}>
+                                                            <Celda dato={celdaDia(i + 1, f.id)} />
+                                                        </td>
+                                                    ))}
+                                                </tr>
                                             ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {meseros.map(m => (
-                                            <tr key={m}>
-                                                <td style={styles.thFila}>{m}</td>
-                                                {DIAS.map((d, i) => (
-                                                    <td key={d} style={styles.tdWrap}>
-                                                        <Celda dato={celdaMesero(m, i + 1)} />
-                                                    </td>
+                                        </tbody>
+                                    </table>
+                                ) : (
+                                    <table style={styles.tabla}>
+                                        <thead>
+                                            <tr>
+                                                <th style={styles.thFila} />
+                                                {DIAS.map(d => (
+                                                    <th key={d} style={styles.th}>{d}</th>
                                                 ))}
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            )}
+                                        </thead>
+                                        <tbody>
+                                            {meseros.map(m => (
+                                                <tr key={m}>
+                                                    <td style={styles.thFila}>{m}</td>
+                                                    {DIAS.map((d, i) => (
+                                                        <td key={d} style={styles.tdWrap}>
+                                                            <Celda dato={celdaMesero(m, i + 1)} />
+                                                        </td>
+                                                    ))}
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                )}
+                            </div>
                         </div>
 
                         <Leyenda />
@@ -433,7 +445,7 @@ const styles = {
         fontWeight: 'var(--font-bold)', color: 'var(--text-primary)',
     },
     dosCol: {
-        display: 'grid', gridTemplateColumns: '1fr 1.6fr',
+        display: 'grid', gridTemplateColumns: '1fr 2fr',
         gap: 'var(--space-4)', alignItems: 'start',
     },
     card: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', minWidth: 0 },
@@ -466,26 +478,26 @@ const styles = {
     },
     tabla: {
         borderCollapse: 'separate',
-        borderSpacing: 4,
-        margin: '0 auto',
-        width: 'auto',
+        borderSpacing: 6,
+        width: '100%',
+        tableLayout: 'fixed',
     },
     th: {
-        fontSize: 11,
-        color: 'var(--text-muted)',
+        fontSize: 12,
+        color: 'var(--text-secondary)',
         fontWeight: 'var(--font-medium)',
         textAlign: 'center',
-        padding: '0 2px 4px',
+        padding: '0 2px 6px',
         whiteSpace: 'nowrap',
     },
     thFila: {
-        fontSize: 11,
-        color: 'var(--text-muted)',
+        fontSize: 12,
+        color: 'var(--text-secondary)',
         fontWeight: 'var(--font-medium)',
         textAlign: 'right',
-        padding: '0 8px 0 0',
+        padding: '0 10px 0 0',
+        width: 90,
         whiteSpace: 'nowrap',
-        maxWidth: 110,
         overflow: 'hidden',
         textOverflow: 'ellipsis',
     },

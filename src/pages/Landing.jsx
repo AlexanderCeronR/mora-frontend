@@ -2,25 +2,36 @@ import { useNavigate } from 'react-router-dom';
 import {
     Table2, ShoppingBag, CreditCard,
     BarChart2, Shield, QrCode,
-    ArrowRight, Check, Sparkles
+    ArrowRight, Check, Sparkles,
+    BellRing, Star, Flame, Palette, ChefHat, Clock
 } from 'lucide-react';
 import ThemeSwitch from '../components/ui/ThemeSwitch';
 
 const features = [
     {
-        icon: Table2,
-        titulo: 'Gestión de Mesas',
-        desc: 'Control en tiempo real del estado de cada mesa: libre, ocupada o reservada.',
+        icon: QrCode,
+        titulo: 'Pedidos por QR',
+        desc: 'El cliente escanea el código de su mesa, ve el menú con fotos, pide y sigue el estado de su pedido sin descargar nada.',
+    },
+    {
+        icon: BellRing,
+        titulo: 'Llamar al mesero',
+        desc: 'Desde su panel, el cliente pide ayuda en cualquier momento. El mesero recibe una alerta con sonido en cualquier pantalla.',
     },
     {
         icon: ShoppingBag,
         titulo: 'Pedidos Inteligentes',
-        desc: 'Seguimiento de estados desde cocina hasta la entrega, con asignación automática de meseros.',
+        desc: 'Asignación automática de meseros, reasignación manual y seguimiento de estados hasta la entrega.',
     },
     {
-        icon: QrCode,
-        titulo: 'Pedidos por QR',
-        desc: 'El cliente escanea el código de su mesa, ve el menú con fotos, pide y sigue el estado de su pedido.',
+        icon: ChefHat,
+        titulo: 'Cocina en tiempo real',
+        desc: 'Cola de preparación para cocina, con aviso al mesero apenas el pedido está listo.',
+    },
+    {
+        icon: Table2,
+        titulo: 'Mesas que se liberan solas',
+        desc: 'Control del estado de cada mesa. Al registrar el pago, la mesa vuelve a quedar libre automáticamente.',
     },
     {
         icon: CreditCard,
@@ -28,9 +39,19 @@ const features = [
         desc: 'Pagos en efectivo, tarjeta o transferencia, con historial y factura en PDF.',
     },
     {
+        icon: Star,
+        titulo: 'Calificación y PQRS',
+        desc: 'El cliente califica su experiencia de forma opcional. Las notas bajas abren una gestión que el equipo resuelve.',
+    },
+    {
         icon: BarChart2,
-        titulo: 'Dashboard y Analítica',
-        desc: 'Gráficas en tiempo real y métricas clave del negocio.',
+        titulo: 'KPIs de ventas y servicio',
+        desc: 'Gráficas de ventas y de satisfacción, con mapa de calor por día, franja horaria y mesero.',
+    },
+    {
+        icon: Palette,
+        titulo: 'Modo claro y oscuro',
+        desc: 'Interfaz adaptable a celular, tableta y computador, con tema claro u oscuro a tu gusto.',
     },
     {
         icon: Shield,
@@ -45,7 +66,7 @@ const roles = [
         permisos: [
             'Gestión completa del sistema',
             'Crear y administrar usuarios',
-            'Dashboard y analítica',
+            'KPIs de ventas y calificaciones',
             'Configurar mesas y menú',
         ],
     },
@@ -53,16 +74,16 @@ const roles = [
         rol: 'SUPERVISOR',
         permisos: [
             'Asignar y reasignar pedidos',
-            'Ver la actividad de los meseros',
-            'Atender mesas en contingencias',
+            'Recibir llamados de clientes',
+            'Gestionar calificaciones y PQRS',
             'Supervisar la cocina',
         ],
     },
     {
         rol: 'MESERO',
         permisos: [
-            'Ver mesas disponibles',
             'Gestionar sus pedidos asignados',
+            'Recibir alertas cuando lo llaman',
             'Avanzar estados de pedidos',
             'Consultar el menú',
         ],
@@ -82,7 +103,7 @@ const roles = [
             'Ver pedidos entregados',
             'Registrar pagos',
             'Descargar facturas',
-            'Ver historial de caja',
+            'Consultar KPIs de ventas',
         ],
     },
 ];
@@ -92,13 +113,29 @@ const flujo = [
     { num: '02', titulo: 'Pedido', desc: 'Elige y confirma sus productos' },
     { num: '03', titulo: 'Asignación', desc: 'Se asigna un mesero' },
     { num: '04', titulo: 'Cocina', desc: 'Se prepara y se avisa al mesero' },
-    { num: '05', titulo: 'Cobro', desc: 'El cajero registra el pago' },
+    { num: '05', titulo: 'Cobro', desc: 'Se registra el pago y la mesa se libera' },
+    { num: '06', titulo: 'Opinión', desc: 'El cliente califica su experiencia' },
 ];
 
 const datos = [
     { num: '5', label: 'Roles de usuario' },
-    { num: '4', label: 'Estados de pedido' },
+    { num: '5', label: 'Estados de pedido' },
     { num: '3', label: 'Métodos de pago' },
+    { num: '2', label: 'Temas visuales' },
+];
+
+const proximamente = [
+    'KPIs personalizados con IA',
+    'Facturación electrónica',
+    'Bot de WhatsApp',
+];
+
+// Intensidades del mapa de calor de ejemplo (7 días × 4 franjas)
+const calor = [
+    18, 30, 22, 26, 34, 62, 48,
+    52, 70, 58, 64, 76, 92, 84,
+    28, 40, 34, 38, 50, 74, 66,
+    44, 58, 50, 56, 82, 100, 90,
 ];
 
 export default function Landing() {
@@ -143,8 +180,9 @@ export default function Landing() {
 
                 <p style={styles.heroDesc}>
                     MORA centraliza mesas, pedidos, cocina, caja y analítica
-                    en una plataforma moderna, con pedidos por QR para tus
-                    clientes.
+                    en una plataforma moderna. Tus clientes piden por QR,
+                    llaman al mesero cuando lo necesitan y califican su
+                    experiencia, todo desde su celular.
                 </p>
 
                 <div style={styles.heroBtns}>
@@ -227,8 +265,116 @@ export default function Landing() {
                 </div>
             </section>
 
-            {/* Roles */}
+            {/* Así se ve en acción */}
             <section className="land-section" style={styles.section}>
+                <div style={styles.sectionHeader}>
+                    <h2 style={styles.sectionTitle}>Así se ve en acción</h2>
+                    <p style={styles.sectionDesc}>
+                        Atención más cercana para el cliente y más control
+                        para tu equipo.
+                    </p>
+                </div>
+
+                <div style={styles.showGrid}>
+
+                    {/* Llamar al mesero */}
+                    <div style={styles.showCard}>
+                        <div style={styles.mock}>
+                            <div style={styles.mockLlamarBtn}>
+                                <BellRing size={16} />
+                                Llamar al mesero
+                            </div>
+                            <div style={styles.mockAlerta}>
+                                <div style={styles.mockAlertaIcono}>
+                                    <BellRing size={16} color="#000" />
+                                </div>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                    <p style={styles.mockAlertaTitulo}>
+                                        Mesa 4 te llama
+                                    </p>
+                                    <p style={styles.mockAlertaDetalle}>
+                                        Pide la cuenta · Ahora
+                                    </p>
+                                </div>
+                                <span style={styles.mockAlertaBtn}>
+                                    Atendido
+                                </span>
+                            </div>
+                        </div>
+                        <h3 style={styles.showTitulo}>Llamar al mesero</h3>
+                        <p style={styles.showDesc}>
+                            Una vez hecho el pedido, el cliente pide ayuda
+                            cuando quiera: asistencia, la cuenta, agua o
+                            servilletas. El mesero recibe una alerta con un
+                            sonido suave en cualquier pantalla, y puede
+                            silenciarlo.
+                        </p>
+                    </div>
+
+                    {/* Calificación */}
+                    <div style={styles.showCard}>
+                        <div style={styles.mock}>
+                            <div style={styles.mockEstrellas}>
+                                {[1, 2, 3, 4, 5].map(n => (
+                                    <Star
+                                        key={n}
+                                        size={28}
+                                        fill={n <= 4
+                                            ? 'var(--color-warning)'
+                                            : 'none'}
+                                        color={n <= 4
+                                            ? 'var(--color-warning)'
+                                            : 'var(--text-muted)'} />
+                                ))}
+                            </div>
+                            <div style={styles.mockPasos}>
+                                <span style={styles.mockPaso}>Pendiente</span>
+                                <ArrowRight size={12} color="var(--text-muted)" />
+                                <span style={styles.mockPaso}>En gestión</span>
+                                <ArrowRight size={12} color="var(--text-muted)" />
+                                <span style={styles.mockPasoOk}>Resuelta</span>
+                            </div>
+                        </div>
+                        <h3 style={styles.showTitulo}>Calificación y PQRS</h3>
+                        <p style={styles.showDesc}>
+                            Al pagar, el cliente puede calificar su
+                            experiencia sin sentirse presionado. Las
+                            calificaciones bajas abren una gestión con notas
+                            internas hasta quedar resueltas.
+                        </p>
+                    </div>
+
+                    {/* KPIs */}
+                    <div style={styles.showCard}>
+                        <div style={styles.mock}>
+                            <div style={styles.mockCalor}>
+                                {calor.map((v, i) => (
+                                    <div
+                                        key={i}
+                                        style={{
+                                            ...styles.mockCelda,
+                                            backgroundColor:
+                                                `color-mix(in srgb, var(--color-primary) ${v}%, transparent)`,
+                                        }} />
+                                ))}
+                            </div>
+                            <p style={styles.mockLeyenda}>
+                                <Flame size={12} />
+                                Satisfacción por día y franja horaria
+                            </p>
+                        </div>
+                        <h3 style={styles.showTitulo}>KPIs con mapa de calor</h3>
+                        <p style={styles.showDesc}>
+                            Ventas y satisfacción en un mismo lugar. El mapa
+                            de calor muestra cuándo y con qué mesero el
+                            servicio brilla o necesita atención.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            {/* Roles */}
+            <section className="land-section" style={styles.rolesSection}>
                 <div style={styles.sectionHeader}>
                     <h2 style={styles.sectionTitle}>Roles del sistema</h2>
                     <p style={styles.sectionDesc}>
@@ -252,6 +398,22 @@ export default function Landing() {
                                 ))}
                             </div>
                         </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* Próximamente */}
+            <section className="land-section" style={styles.proxSection}>
+                <h2 style={styles.sectionTitle}>Próximamente</h2>
+                <p style={styles.sectionDesc}>
+                    MORA sigue creciendo. Esto es lo que viene.
+                </p>
+                <div style={styles.proxLista}>
+                    {proximamente.map((p, i) => (
+                        <span key={i} style={styles.proxChip}>
+                            <Clock size={14} />
+                            {p}
+                        </span>
                     ))}
                 </div>
             </section>
@@ -533,7 +695,7 @@ const styles = {
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: '8px',
-        maxWidth: '900px',
+        maxWidth: '1000px',
         margin: '48px auto 0',
     },
     flujoItem: {
@@ -575,6 +737,149 @@ const styles = {
         flexShrink: 0,
         opacity: 0.5,
     },
+
+    /* Así se ve en acción */
+    showGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+        gap: '20px',
+    },
+    showCard: {
+        padding: '20px',
+        backgroundColor: 'var(--bg-surface)',
+        borderRadius: 'var(--radius-lg)',
+        border: '1px solid var(--border-subtle)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+    },
+    mock: {
+        minHeight: '170px',
+        padding: '18px',
+        borderRadius: 'var(--radius-md)',
+        backgroundColor: 'var(--bg-elevated)',
+        border: '1px solid var(--border-default)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: '14px',
+        overflow: 'hidden',
+    },
+    showTitulo: {
+        fontSize: 'var(--text-base)',
+        fontWeight: 'var(--font-semibold)',
+        color: 'var(--text-primary)',
+        margin: '4px 0 0 0',
+    },
+    showDesc: {
+        fontSize: 'var(--text-sm)',
+        color: 'var(--text-secondary)',
+        lineHeight: 1.6,
+        margin: 0,
+    },
+    mockLlamarBtn: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '8px',
+        padding: '10px 18px',
+        borderRadius: '24px',
+        background: 'var(--gradient-primary)',
+        color: 'white',
+        fontSize: '13px',
+        fontWeight: 600,
+    },
+    mockAlerta: {
+        width: '100%',
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        padding: '10px 12px',
+        borderRadius: '12px',
+        border: '1px solid var(--color-warning)',
+        backgroundColor: 'var(--bg-surface)',
+    },
+    mockAlertaIcono: {
+        width: '30px',
+        height: '30px',
+        borderRadius: '50%',
+        backgroundColor: 'var(--color-warning)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+    },
+    mockAlertaTitulo: {
+        margin: 0,
+        fontSize: '13px',
+        fontWeight: 600,
+        color: 'var(--text-primary)',
+    },
+    mockAlertaDetalle: {
+        margin: '2px 0 0 0',
+        fontSize: '11px',
+        color: 'var(--text-muted)',
+    },
+    mockAlertaBtn: {
+        padding: '5px 10px',
+        borderRadius: '8px',
+        backgroundColor: 'var(--color-warning)',
+        color: '#000',
+        fontSize: '11px',
+        fontWeight: 600,
+        flexShrink: 0,
+    },
+    mockEstrellas: {
+        display: 'flex',
+        gap: '4px',
+    },
+    mockPasos: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+    },
+    mockPaso: {
+        padding: '4px 10px',
+        borderRadius: '999px',
+        border: '1px solid var(--border-default)',
+        color: 'var(--text-secondary)',
+        fontSize: '11px',
+    },
+    mockPasoOk: {
+        padding: '4px 10px',
+        borderRadius: '999px',
+        background: 'var(--gradient-primary)',
+        color: 'white',
+        fontSize: '11px',
+        fontWeight: 600,
+    },
+    mockCalor: {
+        width: '100%',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(7, 1fr)',
+        gap: '4px',
+    },
+    mockCelda: {
+        height: '22px',
+        borderRadius: '4px',
+    },
+    mockLeyenda: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+        margin: 0,
+        fontSize: '11px',
+        color: 'var(--text-muted)',
+    },
+
+    rolesSection: {
+        padding: '80px 60px',
+        maxWidth: '1100px',
+        margin: '0 auto',
+    },
     rolesGrid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
@@ -615,6 +920,33 @@ const styles = {
         fontSize: 'var(--text-sm)',
         color: 'var(--text-secondary)',
     },
+
+    /* Próximamente */
+    proxSection: {
+        padding: '20px 60px 80px',
+        maxWidth: '800px',
+        margin: '0 auto',
+        textAlign: 'center',
+    },
+    proxLista: {
+        display: 'flex',
+        justifyContent: 'center',
+        gap: '12px',
+        flexWrap: 'wrap',
+        marginTop: '28px',
+    },
+    proxChip: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '8px',
+        padding: '10px 18px',
+        borderRadius: 'var(--radius-full)',
+        border: '1px dashed var(--border-strong)',
+        backgroundColor: 'var(--bg-surface)',
+        color: 'var(--text-secondary)',
+        fontSize: 'var(--text-sm)',
+    },
+
     cta: {
         position: 'relative',
         textAlign: 'center',

@@ -1,11 +1,14 @@
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Table2, ShoppingBag, CreditCard,
     BarChart2, Shield, QrCode,
     ArrowRight, Check, Sparkles,
-    BellRing, Star, Flame, Palette, ChefHat, Clock
+    BellRing, Star, Flame, Palette, ChefHat, Clock,
+    UserCog, ClipboardCheck, ConciergeBell, Wallet,
 } from 'lucide-react';
 import ThemeSwitch from '../components/ui/ThemeSwitch';
+import './Landing.css';
 
 const features = [
     {
@@ -63,6 +66,7 @@ const features = [
 const roles = [
     {
         rol: 'ADMIN',
+        icon: UserCog,
         permisos: [
             'Gestión completa del sistema',
             'Crear y administrar usuarios',
@@ -72,6 +76,7 @@ const roles = [
     },
     {
         rol: 'SUPERVISOR',
+        icon: ClipboardCheck,
         permisos: [
             'Asignar y reasignar pedidos',
             'Recibir llamados de clientes',
@@ -81,6 +86,7 @@ const roles = [
     },
     {
         rol: 'MESERO',
+        icon: ConciergeBell,
         permisos: [
             'Gestionar sus pedidos asignados',
             'Recibir alertas cuando lo llaman',
@@ -90,6 +96,7 @@ const roles = [
     },
     {
         rol: 'COCINA',
+        icon: ChefHat,
         permisos: [
             'Ver la cola de preparación',
             'Iniciar la preparación',
@@ -99,6 +106,7 @@ const roles = [
     },
     {
         rol: 'CAJERO',
+        icon: Wallet,
         permisos: [
             'Ver pedidos entregados',
             'Registrar pagos',
@@ -138,910 +146,396 @@ const calor = [
     44, 58, 50, 56, 82, 100, 90,
 ];
 
+// Retraso escalonado para la aparición al hacer scroll (tope de 400 ms)
+const retraso = (i, paso = 60) => ({ '--ld-delay': `${Math.min(i * paso, 400)}ms` });
+
+// Hace aparecer suavemente los elementos marcados con data-reveal
+function useReveal() {
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const root = ref.current;
+        if (!root) return undefined;
+        const items = root.querySelectorAll('[data-reveal]');
+        const sinMovimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        if (sinMovimiento || !('IntersectionObserver' in window)) {
+            items.forEach(el => el.classList.add('is-in'));
+            return undefined;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        items.forEach(el => observer.observe(el));
+        return () => observer.disconnect();
+    }, []);
+
+    return ref;
+}
+
 export default function Landing() {
     const navigate = useNavigate();
+    const pageRef = useReveal();
 
     return (
-        <div style={styles.page}>
+        <div className="ld" ref={pageRef}>
 
             {/* Navbar */}
-            <nav className="land-nav" style={styles.nav}>
-                <div style={styles.navLogo}>
-                    <div style={styles.navLogoIcon}>M</div>
-                    <span style={styles.navLogoText}>MORA</span>
-                </div>
-                <div style={styles.navRight}>
-                    <span className="land-sub" style={styles.navSub}>
-                        Manager Of Restaurant Administration
-                    </span>
-                    <ThemeSwitch />
-                    <button
-                        onClick={() => navigate('/login')}
-                        style={styles.navBtn}>
-                        Iniciar sesión
-                        <ArrowRight size={14} />
-                    </button>
+            <nav className="ld-nav">
+                <div className="ld-nav-inner">
+                    <div className="ld-logo">
+                        <div className="ld-logo-icon" aria-hidden="true">M</div>
+                        <span className="ld-logo-text">MORA</span>
+                    </div>
+                    <div className="ld-nav-right">
+                        <span className="ld-nav-sub">
+                            Manager Of Restaurant Administration
+                        </span>
+                        <ThemeSwitch />
+                        <button
+                            type="button"
+                            onClick={() => navigate('/login')}
+                            className="ld-btn ld-btn-primary ld-btn-sm">
+                            Iniciar sesión
+                            <ArrowRight size={14} aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
             </nav>
 
             {/* Hero */}
-            <section className="land-hero" style={styles.hero}>
-                <div style={styles.heroBadge}>
-                    <Sparkles size={13} />
-                    Gestión integral para restaurantes
+            <header className="ld-hero">
+                <div className="ld-hero-bg" aria-hidden="true">
+                    <div className="ld-hero-grid" />
+                    <div className="ld-orb ld-orb-a" />
+                    <div className="ld-orb ld-orb-b" />
                 </div>
 
-                <h1 style={styles.heroTitle}>
-                    Gestiona tu restaurante
-                    <span style={styles.heroTitleGradient}>
-                        {' '}con inteligencia
-                    </span>
-                </h1>
+                <div className="ld-hero-inner">
+                    <div className="ld-badge ld-enter" style={retraso(0)}>
+                        <Sparkles size={13} aria-hidden="true" />
+                        Gestión integral para restaurantes
+                    </div>
 
-                <p style={styles.heroDesc}>
-                    MORA centraliza mesas, pedidos, cocina, caja y analítica
-                    en una plataforma moderna. Tus clientes piden por QR,
-                    llaman al mesero cuando lo necesitan y califican su
-                    experiencia, todo desde su celular.
-                </p>
+                    <h1 className="ld-hero-title ld-enter" style={retraso(1, 80)}>
+                        Gestiona tu restaurante
+                        <span className="ld-gradient-text">
+                            {' '}con inteligencia
+                        </span>
+                    </h1>
 
-                <div style={styles.heroBtns}>
-                    <button
-                        onClick={() => navigate('/login')}
-                        style={styles.heroBtnPrimary}>
-                        Comenzar ahora
-                        <ArrowRight size={16} />
-                    </button>
-                    <button
-                        onClick={() => document.getElementById('features')
-                            ?.scrollIntoView({ behavior: 'smooth' })}
-                        style={styles.heroBtnGhost}>
-                        Ver características
-                    </button>
-                </div>
-
-                <div className="land-contadores" style={styles.contadores}>
-                    {datos.map((c, i) => (
-                        <div key={i} style={styles.contador}>
-                            <span style={styles.contadorNum}>{c.num}</span>
-                            <span style={styles.contadorLabel}>{c.label}</span>
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            {/* Features */}
-            <section
-                id="features"
-                className="land-section"
-                style={styles.section}>
-                <div style={styles.sectionHeader}>
-                    <h2 style={styles.sectionTitle}>
-                        Todo lo que necesita tu restaurante
-                    </h2>
-                    <p style={styles.sectionDesc}>
-                        Una plataforma completa para gestionar cada aspecto
-                        de la operación diaria.
+                    <p className="ld-hero-desc ld-enter" style={retraso(2, 80)}>
+                        MORA centraliza mesas, pedidos, cocina, caja y analítica
+                        en una plataforma moderna. Tus clientes piden por QR,
+                        llaman al mesero cuando lo necesitan y califican su
+                        experiencia, todo desde su celular.
                     </p>
-                </div>
 
-                <div style={styles.featuresGrid}>
-                    {features.map((f, i) => {
-                        const Icon = f.icon;
-                        return (
-                            <div key={i} style={styles.featureCard}>
-                                <div style={styles.featureIcon}>
-                                    <Icon size={20} color="var(--color-primary-light)" />
-                                </div>
-                                <h3 style={styles.featureTitulo}>
-                                    {f.titulo}
-                                </h3>
-                                <p style={styles.featureDesc}>{f.desc}</p>
+                    <div className="ld-hero-btns ld-enter" style={retraso(3, 80)}>
+                        <button
+                            type="button"
+                            onClick={() => navigate('/login')}
+                            className="ld-btn ld-btn-primary ld-btn-lg">
+                            Comenzar ahora
+                            <ArrowRight size={16} aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => document.getElementById('features')
+                                ?.scrollIntoView({ behavior: 'smooth' })}
+                            className="ld-btn ld-btn-ghost ld-btn-lg">
+                            Ver características
+                        </button>
+                    </div>
+
+                    <div className="ld-stats ld-enter" style={retraso(4, 80)}>
+                        {datos.map((c, i) => (
+                            <div key={i} className="ld-stat">
+                                <span className="ld-stat-num">{c.num}</span>
+                                <span className="ld-stat-label">{c.label}</span>
                             </div>
-                        );
-                    })}
+                        ))}
+                    </div>
                 </div>
-            </section>
+            </header>
 
-            {/* Flujo */}
-            <section className="land-section" style={styles.flujoSection}>
-                <h2 style={styles.sectionTitle}>¿Cómo funciona MORA?</h2>
-                <div className="land-flujo" style={styles.flujoGrid}>
-                    {flujo.map((paso, i) => (
-                        <div key={i} style={styles.flujoItem}>
-                            <div style={styles.flujoPaso}>
-                                <span style={styles.flujoNum}>{paso.num}</span>
-                                <h4 style={styles.flujoTitulo}>{paso.titulo}</h4>
-                                <p style={styles.flujoDesc}>{paso.desc}</p>
-                            </div>
-                            {i < flujo.length - 1 && (
-                                <ArrowRight
-                                    size={20}
-                                    color="var(--color-primary)"
-                                    style={styles.flujoArrow} />
-                            )}
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            {/* Así se ve en acción */}
-            <section className="land-section" style={styles.section}>
-                <div style={styles.sectionHeader}>
-                    <h2 style={styles.sectionTitle}>Así se ve en acción</h2>
-                    <p style={styles.sectionDesc}>
-                        Atención más cercana para el cliente y más control
-                        para tu equipo.
-                    </p>
-                </div>
-
-                <div style={styles.showGrid}>
-
-                    {/* Llamar al mesero */}
-                    <div style={styles.showCard}>
-                        <div style={styles.mock}>
-                            <div style={styles.mockLlamarBtn}>
-                                <BellRing size={16} />
-                                Llamar al mesero
-                            </div>
-                            <div style={styles.mockAlerta}>
-                                <div style={styles.mockAlertaIcono}>
-                                    <BellRing size={16} color="#000" />
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <p style={styles.mockAlertaTitulo}>
-                                        Mesa 4 te llama
-                                    </p>
-                                    <p style={styles.mockAlertaDetalle}>
-                                        Pide la cuenta · Ahora
-                                    </p>
-                                </div>
-                                <span style={styles.mockAlertaBtn}>
-                                    Atendido
-                                </span>
-                            </div>
-                        </div>
-                        <h3 style={styles.showTitulo}>Llamar al mesero</h3>
-                        <p style={styles.showDesc}>
-                            Una vez hecho el pedido, el cliente pide ayuda
-                            cuando quiera: asistencia, la cuenta, agua o
-                            servilletas. El mesero recibe una alerta con un
-                            sonido suave en cualquier pantalla, y puede
-                            silenciarlo.
+            <main>
+                {/* Features */}
+                <section id="features" className="ld-section">
+                    <div className="ld-section-header" data-reveal>
+                        <span className="ld-kicker" aria-hidden="true" />
+                        <h2 className="ld-section-title">
+                            Todo lo que necesita tu restaurante
+                        </h2>
+                        <p className="ld-section-desc">
+                            Una plataforma completa para gestionar cada aspecto
+                            de la operación diaria.
                         </p>
                     </div>
 
-                    {/* Calificación */}
-                    <div style={styles.showCard}>
-                        <div style={styles.mock}>
-                            <div style={styles.mockEstrellas}>
-                                {[1, 2, 3, 4, 5].map(n => (
-                                    <Star
-                                        key={n}
-                                        size={28}
-                                        fill={n <= 4
-                                            ? 'var(--color-warning)'
-                                            : 'none'}
-                                        color={n <= 4
-                                            ? 'var(--color-warning)'
-                                            : 'var(--text-muted)'} />
-                                ))}
-                            </div>
-                            <div style={styles.mockPasos}>
-                                <span style={styles.mockPaso}>Pendiente</span>
-                                <ArrowRight size={12} color="var(--text-muted)" />
-                                <span style={styles.mockPaso}>En gestión</span>
-                                <ArrowRight size={12} color="var(--text-muted)" />
-                                <span style={styles.mockPasoOk}>Resuelta</span>
-                            </div>
+                    <div className="ld-features">
+                        {features.map((f, i) => {
+                            const Icon = f.icon;
+                            const destacada = i < 2;
+                            return (
+                                <div
+                                    key={i}
+                                    data-reveal
+                                    style={retraso(i % 4)}
+                                    className={destacada ? 'ld-feature-wrap is-featured' : 'ld-feature-wrap'}>
+                                    <article className="ld-card ld-feature">
+                                        <div className="ld-feature-icon">
+                                            <Icon size={destacada ? 22 : 20} aria-hidden="true" />
+                                        </div>
+                                        <h3 className="ld-feature-title">{f.titulo}</h3>
+                                        <p className="ld-feature-desc">{f.desc}</p>
+                                    </article>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+
+                {/* Flujo */}
+                <section className="ld-flow-section">
+                    <div className="ld-flow-glow" aria-hidden="true" />
+                    <div className="ld-flow-inner">
+                        <div className="ld-section-header" data-reveal>
+                            <span className="ld-kicker" aria-hidden="true" />
+                            <h2 className="ld-section-title">¿Cómo funciona MORA?</h2>
                         </div>
-                        <h3 style={styles.showTitulo}>Calificación y PQRS</h3>
-                        <p style={styles.showDesc}>
-                            Al pagar, el cliente puede calificar su
-                            experiencia sin sentirse presionado. Las
-                            calificaciones bajas abren una gestión con notas
-                            internas hasta quedar resueltas.
+                        <ol className="ld-flow">
+                            {flujo.map((paso, i) => (
+                                <li
+                                    key={i}
+                                    className="ld-flow-step"
+                                    data-reveal
+                                    style={retraso(i, 70)}>
+                                    <span className="ld-flow-num">{paso.num}</span>
+                                    <div className="ld-flow-text">
+                                        <h3 className="ld-flow-title">{paso.titulo}</h3>
+                                        <p className="ld-flow-desc">{paso.desc}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </section>
+
+                {/* Así se ve en acción */}
+                <section className="ld-section">
+                    <div className="ld-section-header" data-reveal>
+                        <span className="ld-kicker" aria-hidden="true" />
+                        <h2 className="ld-section-title">Así se ve en acción</h2>
+                        <p className="ld-section-desc">
+                            Atención más cercana para el cliente y más control
+                            para tu equipo.
                         </p>
                     </div>
 
-                    {/* KPIs */}
-                    <div style={styles.showCard}>
-                        <div style={styles.mock}>
-                            <div style={styles.mockCalor}>
-                                {calor.map((v, i) => (
-                                    <div
-                                        key={i}
-                                        style={{
-                                            ...styles.mockCelda,
-                                            backgroundColor:
-                                                `color-mix(in srgb, var(--color-primary) ${v}%, transparent)`,
-                                        }} />
-                                ))}
-                            </div>
-                            <p style={styles.mockLeyenda}>
-                                <Flame size={12} />
-                                Satisfacción por día y franja horaria
-                            </p>
-                        </div>
-                        <h3 style={styles.showTitulo}>KPIs con mapa de calor</h3>
-                        <p style={styles.showDesc}>
-                            Ventas y satisfacción en un mismo lugar. El mapa
-                            de calor muestra cuándo y con qué mesero el
-                            servicio brilla o necesita atención.
-                        </p>
-                    </div>
-                </div>
-            </section>
+                    <div className="ld-show">
 
-            {/* Roles */}
-            <section className="land-section" style={styles.rolesSection}>
-                <div style={styles.sectionHeader}>
-                    <h2 style={styles.sectionTitle}>Roles del sistema</h2>
-                    <p style={styles.sectionDesc}>
-                        Cada usuario tiene acceso solo a lo que necesita.
-                    </p>
-                </div>
-                <div style={styles.rolesGrid}>
-                    {roles.map((r, i) => (
-                        <div key={i} style={styles.rolCard}>
-                            <div style={styles.rolBadge}>{r.rol}</div>
-                            <div style={styles.rolPermisos}>
-                                {r.permisos.map((p, j) => (
-                                    <div key={j} style={styles.rolPermiso}>
-                                        <Check
-                                            size={14}
-                                            color="var(--color-primary-light)" />
-                                        <span style={styles.rolPermisoTxt}>
-                                            {p}
+                        {/* Llamar al mesero */}
+                        <div data-reveal style={retraso(0)}>
+                            <article className="ld-card ld-show-card">
+                                <div className="ld-mock" aria-hidden="true">
+                                    <div className="ld-mock-call">
+                                        <BellRing size={16} className="ld-ring" />
+                                        Llamar al mesero
+                                    </div>
+                                    <div className="ld-mock-alert">
+                                        <div className="ld-mock-alert-icon">
+                                            <BellRing size={16} />
+                                        </div>
+                                        <div className="ld-mock-alert-body">
+                                            <p className="ld-mock-alert-title">
+                                                Mesa 4 te llama
+                                            </p>
+                                            <p className="ld-mock-alert-detail">
+                                                Pide la cuenta · Ahora
+                                            </p>
+                                        </div>
+                                        <span className="ld-mock-alert-btn">
+                                            Atendido
                                         </span>
                                     </div>
-                                ))}
-                            </div>
+                                </div>
+                                <h3 className="ld-show-title">Llamar al mesero</h3>
+                                <p className="ld-show-desc">
+                                    Una vez hecho el pedido, el cliente pide ayuda
+                                    cuando quiera: asistencia, la cuenta, agua o
+                                    servilletas. El mesero recibe una alerta con un
+                                    sonido suave en cualquier pantalla, y puede
+                                    silenciarlo.
+                                </p>
+                            </article>
                         </div>
-                    ))}
-                </div>
-            </section>
 
-            {/* Próximamente */}
-            <section className="land-section" style={styles.proxSection}>
-                <h2 style={styles.sectionTitle}>Próximamente</h2>
-                <p style={styles.sectionDesc}>
-                    MORA sigue creciendo. Esto es lo que viene.
-                </p>
-                <div style={styles.proxLista}>
-                    {proximamente.map((p, i) => (
-                        <span key={i} style={styles.proxChip}>
-                            <Clock size={14} />
-                            {p}
-                        </span>
-                    ))}
-                </div>
-            </section>
+                        {/* Calificación */}
+                        <div data-reveal style={retraso(1)}>
+                            <article className="ld-card ld-show-card">
+                                <div className="ld-mock" aria-hidden="true">
+                                    <div className="ld-mock-stars">
+                                        {[1, 2, 3, 4, 5].map(n => (
+                                            <Star
+                                                key={n}
+                                                size={28}
+                                                fill={n <= 4
+                                                    ? 'var(--color-warning)'
+                                                    : 'none'}
+                                                color={n <= 4
+                                                    ? 'var(--color-warning)'
+                                                    : 'var(--text-muted)'} />
+                                        ))}
+                                    </div>
+                                    <div className="ld-mock-steps">
+                                        <span className="ld-mock-step">Pendiente</span>
+                                        <ArrowRight size={12} color="var(--text-muted)" />
+                                        <span className="ld-mock-step">En gestión</span>
+                                        <ArrowRight size={12} color="var(--text-muted)" />
+                                        <span className="ld-mock-step is-ok">Resuelta</span>
+                                    </div>
+                                </div>
+                                <h3 className="ld-show-title">Calificación y PQRS</h3>
+                                <p className="ld-show-desc">
+                                    Al pagar, el cliente puede calificar su
+                                    experiencia sin sentirse presionado. Las
+                                    calificaciones bajas abren una gestión con notas
+                                    internas hasta quedar resueltas.
+                                </p>
+                            </article>
+                        </div>
 
-            {/* CTA */}
-            <section className="land-section" style={styles.cta}>
-                <div style={styles.ctaContent}>
-                    <h2 style={styles.ctaTitle}>
-                        ¿Listo para modernizar tu restaurante?
-                    </h2>
-                    <p style={styles.ctaDesc}>
-                        Empieza hoy y transforma la gestión de tu negocio.
+                        {/* KPIs */}
+                        <div data-reveal style={retraso(2)}>
+                            <article className="ld-card ld-show-card">
+                                <div className="ld-mock" aria-hidden="true">
+                                    <div className="ld-mock-heat">
+                                        {calor.map((v, i) => (
+                                            <div
+                                                key={i}
+                                                className="ld-mock-cell"
+                                                style={{
+                                                    backgroundColor:
+                                                        `color-mix(in srgb, var(--color-primary-light) ${v}%, transparent)`,
+                                                }} />
+                                        ))}
+                                    </div>
+                                    <p className="ld-mock-legend">
+                                        <Flame size={12} />
+                                        Satisfacción por día y franja horaria
+                                    </p>
+                                </div>
+                                <h3 className="ld-show-title">KPIs con mapa de calor</h3>
+                                <p className="ld-show-desc">
+                                    Ventas y satisfacción en un mismo lugar. El mapa
+                                    de calor muestra cuándo y con qué mesero el
+                                    servicio brilla o necesita atención.
+                                </p>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Roles */}
+                <section className="ld-section">
+                    <div className="ld-section-header" data-reveal>
+                        <span className="ld-kicker" aria-hidden="true" />
+                        <h2 className="ld-section-title">Roles del sistema</h2>
+                        <p className="ld-section-desc">
+                            Cada usuario tiene acceso solo a lo que necesita.
+                        </p>
+                    </div>
+                    <div className="ld-roles">
+                        {roles.map((r, i) => {
+                            const Icon = r.icon;
+                            return (
+                                <div key={i} data-reveal style={retraso(i)}>
+                                    <article className="ld-card ld-role">
+                                        <div className="ld-role-head">
+                                            <div className="ld-role-icon">
+                                                <Icon size={18} aria-hidden="true" />
+                                            </div>
+                                            <span className="ld-role-badge">{r.rol}</span>
+                                        </div>
+                                        <ul className="ld-role-list">
+                                            {r.permisos.map((p, j) => (
+                                                <li key={j} className="ld-role-item">
+                                                    <span className="ld-role-check" aria-hidden="true">
+                                                        <Check size={12} strokeWidth={3} />
+                                                    </span>
+                                                    <span>{p}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </article>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+
+                {/* Próximamente */}
+                <section className="ld-section ld-soon" data-reveal>
+                    <h2 className="ld-section-title">Próximamente</h2>
+                    <p className="ld-section-desc">
+                        MORA sigue creciendo. Esto es lo que viene.
                     </p>
-                    <button
-                        onClick={() => navigate('/login')}
-                        style={styles.ctaBtn}>
-                        Acceder a MORA
-                        <ArrowRight size={16} />
-                    </button>
-                </div>
-                <div style={styles.ctaDecor1} />
-                <div style={styles.ctaDecor2} />
-            </section>
+                    <ul className="ld-soon-list">
+                        {proximamente.map((p, i) => (
+                            <li key={i} className="ld-soon-chip">
+                                <Clock size={14} aria-hidden="true" />
+                                {p}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                {/* CTA */}
+                <section className="ld-cta-wrap">
+                    <div className="ld-cta" data-reveal>
+                        <div className="ld-cta-pattern" aria-hidden="true" />
+                        <div className="ld-cta-orb ld-cta-orb-1" aria-hidden="true" />
+                        <div className="ld-cta-orb ld-cta-orb-2" aria-hidden="true" />
+                        <div className="ld-cta-content">
+                            <h2 className="ld-cta-title">
+                                ¿Listo para modernizar tu restaurante?
+                            </h2>
+                            <p className="ld-cta-desc">
+                                Empieza hoy y transforma la gestión de tu negocio.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/login')}
+                                className="ld-btn ld-btn-cta ld-btn-lg">
+                                Acceder a MORA
+                                <ArrowRight size={16} aria-hidden="true" />
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
 
             {/* Footer */}
-            <footer style={styles.footer}>
-                <div style={styles.footerLogo}>
-                    <div style={styles.footerLogoIcon}>M</div>
-                    <span style={styles.footerLogoText}>MORA</span>
+            <footer className="ld-footer">
+                <div className="ld-logo">
+                    <div className="ld-logo-icon ld-logo-icon-sm" aria-hidden="true">M</div>
+                    <span className="ld-logo-text ld-logo-text-sm">MORA</span>
                 </div>
-                <p style={styles.footerDesc}>
+                <p className="ld-footer-desc">
                     Manager Of Restaurant Administration
                 </p>
-                <p style={styles.footerCopy}>
+                <p className="ld-footer-copy">
                     © 2026 — Desarrollado con Spring Boot + React
                 </p>
             </footer>
         </div>
     );
 }
-
-const styles = {
-    page: {
-        minHeight: '100vh',
-        backgroundColor: 'var(--bg-base)',
-        color: 'var(--text-primary)',
-        fontFamily: 'var(--font-sans)',
-    },
-    nav: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '20px 60px',
-        borderBottom: '1px solid var(--border-subtle)',
-        position: 'sticky',
-        top: 0,
-        backgroundColor: 'var(--nav-bg)',
-        backdropFilter: 'blur(12px)',
-        zIndex: 100,
-    },
-    navLogo: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-    },
-    navLogoIcon: {
-        width: '32px',
-        height: '32px',
-        borderRadius: 'var(--radius-md)',
-        background: 'var(--gradient-primary)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'white',
-        fontWeight: 'var(--font-bold)',
-        fontSize: '16px',
-    },
-    navLogoText: {
-        color: 'var(--text-primary)',
-        fontWeight: 'var(--font-bold)',
-        fontSize: 'var(--text-lg)',
-        letterSpacing: '2px',
-    },
-    navRight: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '16px',
-    },
-    navSub: {
-        color: 'var(--text-muted)',
-        fontSize: 'var(--text-sm)',
-    },
-    navBtn: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '6px',
-        padding: '9px 20px',
-        borderRadius: 'var(--radius-md)',
-        border: 'none',
-        background: 'var(--gradient-primary)',
-        color: 'white',
-        fontSize: 'var(--text-sm)',
-        fontWeight: 'var(--font-semibold)',
-        fontFamily: 'var(--font-sans)',
-        cursor: 'pointer',
-        boxShadow: 'var(--shadow-glow)',
-        whiteSpace: 'nowrap',
-    },
-    hero: {
-        textAlign: 'center',
-        padding: '100px 60px 80px',
-        maxWidth: '800px',
-        margin: '0 auto',
-    },
-    heroBadge: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px',
-        padding: '6px 16px',
-        borderRadius: 'var(--radius-full)',
-        backgroundColor: 'var(--color-primary-10)',
-        border: '1px solid var(--border-subtle)',
-        color: 'var(--color-primary-light)',
-        fontSize: 'var(--text-sm)',
-        fontWeight: 'var(--font-medium)',
-        marginBottom: '28px',
-    },
-    heroTitle: {
-        fontSize: 'clamp(32px, 7vw, 52px)',
-        fontWeight: 'var(--font-bold)',
-        lineHeight: 1.1,
-        margin: '0 0 20px 0',
-        color: 'var(--text-primary)',
-    },
-    heroTitleGradient: {
-        background: 'var(--gradient-full)',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-    },
-    heroDesc: {
-        fontSize: 'var(--text-lg)',
-        color: 'var(--text-secondary)',
-        lineHeight: 1.7,
-        marginBottom: '40px',
-    },
-    heroBtns: {
-        display: 'flex',
-        gap: '16px',
-        justifyContent: 'center',
-        flexWrap: 'wrap',
-        marginBottom: '64px',
-    },
-    heroBtnPrimary: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '14px 32px',
-        borderRadius: 'var(--radius-md)',
-        border: 'none',
-        background: 'var(--gradient-primary)',
-        color: 'white',
-        fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-semibold)',
-        fontFamily: 'var(--font-sans)',
-        cursor: 'pointer',
-        boxShadow: 'var(--shadow-glow)',
-    },
-    heroBtnGhost: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '14px 32px',
-        borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border-default)',
-        backgroundColor: 'transparent',
-        color: 'var(--text-secondary)',
-        fontSize: 'var(--text-base)',
-        fontFamily: 'var(--font-sans)',
-        cursor: 'pointer',
-    },
-    contadores: {
-        display: 'flex',
-        justifyContent: 'center',
-        gap: '60px',
-        padding: '32px 48px',
-        backgroundColor: 'var(--bg-surface)',
-        borderRadius: 'var(--radius-xl)',
-        border: '1px solid var(--border-subtle)',
-        flexWrap: 'wrap',
-    },
-    contador: {
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '4px',
-    },
-    contadorNum: {
-        fontSize: 'var(--text-3xl)',
-        fontWeight: 'var(--font-bold)',
-        background: 'var(--gradient-accent)',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-    },
-    contadorLabel: {
-        fontSize: 'var(--text-sm)',
-        color: 'var(--text-muted)',
-    },
-    section: {
-        padding: '80px 60px',
-        maxWidth: '1100px',
-        margin: '0 auto',
-    },
-    sectionHeader: {
-        textAlign: 'center',
-        marginBottom: '48px',
-    },
-    sectionTitle: {
-        fontSize: 'var(--text-3xl)',
-        fontWeight: 'var(--font-bold)',
-        color: 'var(--text-primary)',
-        margin: '0 0 12px 0',
-    },
-    sectionDesc: {
-        fontSize: 'var(--text-base)',
-        color: 'var(--text-secondary)',
-        maxWidth: '520px',
-        margin: '0 auto',
-        lineHeight: 1.6,
-    },
-    featuresGrid: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
-        gap: '20px',
-    },
-    featureCard: {
-        padding: '28px',
-        backgroundColor: 'var(--bg-surface)',
-        borderRadius: 'var(--radius-lg)',
-        border: '1px solid var(--border-subtle)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-        transition: 'all var(--transition-base)',
-    },
-    featureIcon: {
-        width: '44px',
-        height: '44px',
-        borderRadius: 'var(--radius-md)',
-        backgroundColor: 'var(--color-primary-10)',
-        border: '1px solid var(--border-subtle)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    featureTitulo: {
-        fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-semibold)',
-        color: 'var(--text-primary)',
-        margin: 0,
-    },
-    featureDesc: {
-        fontSize: 'var(--text-sm)',
-        color: 'var(--text-secondary)',
-        lineHeight: 1.6,
-        margin: 0,
-    },
-    flujoSection: {
-        padding: '80px 60px',
-        backgroundColor: 'var(--bg-surface)',
-        borderTop: '1px solid var(--border-subtle)',
-        borderBottom: '1px solid var(--border-subtle)',
-        textAlign: 'center',
-    },
-    flujoGrid: {
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '8px',
-        maxWidth: '1000px',
-        margin: '48px auto 0',
-    },
-    flujoItem: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-    },
-    flujoPaso: {
-        padding: '20px',
-        backgroundColor: 'var(--bg-elevated)',
-        borderRadius: 'var(--radius-lg)',
-        border: '1px solid var(--border-default)',
-        width: '140px',
-        textAlign: 'center',
-    },
-    flujoNum: {
-        display: 'block',
-        fontSize: 'var(--text-2xl)',
-        fontWeight: 'var(--font-bold)',
-        background: 'var(--gradient-primary)',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-        marginBottom: '8px',
-    },
-    flujoTitulo: {
-        fontSize: 'var(--text-sm)',
-        fontWeight: 'var(--font-semibold)',
-        color: 'var(--text-primary)',
-        margin: '0 0 4px 0',
-    },
-    flujoDesc: {
-        fontSize: 'var(--text-xs)',
-        color: 'var(--text-muted)',
-        margin: 0,
-        lineHeight: 1.4,
-    },
-    flujoArrow: {
-        flexShrink: 0,
-        opacity: 0.5,
-    },
-
-    /* Así se ve en acción */
-    showGrid: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-        gap: '20px',
-    },
-    showCard: {
-        padding: '20px',
-        backgroundColor: 'var(--bg-surface)',
-        borderRadius: 'var(--radius-lg)',
-        border: '1px solid var(--border-subtle)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-    },
-    mock: {
-        minHeight: '170px',
-        padding: '18px',
-        borderRadius: 'var(--radius-md)',
-        backgroundColor: 'var(--bg-elevated)',
-        border: '1px solid var(--border-default)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: '14px',
-        overflow: 'hidden',
-    },
-    showTitulo: {
-        fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-semibold)',
-        color: 'var(--text-primary)',
-        margin: '4px 0 0 0',
-    },
-    showDesc: {
-        fontSize: 'var(--text-sm)',
-        color: 'var(--text-secondary)',
-        lineHeight: 1.6,
-        margin: 0,
-    },
-    mockLlamarBtn: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '10px 18px',
-        borderRadius: '24px',
-        background: 'var(--gradient-primary)',
-        color: 'white',
-        fontSize: '13px',
-        fontWeight: 600,
-    },
-    mockAlerta: {
-        width: '100%',
-        boxSizing: 'border-box',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        padding: '10px 12px',
-        borderRadius: '12px',
-        border: '1px solid var(--color-warning)',
-        backgroundColor: 'var(--bg-surface)',
-    },
-    mockAlertaIcono: {
-        width: '30px',
-        height: '30px',
-        borderRadius: '50%',
-        backgroundColor: 'var(--color-warning)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-    },
-    mockAlertaTitulo: {
-        margin: 0,
-        fontSize: '13px',
-        fontWeight: 600,
-        color: 'var(--text-primary)',
-    },
-    mockAlertaDetalle: {
-        margin: '2px 0 0 0',
-        fontSize: '11px',
-        color: 'var(--text-muted)',
-    },
-    mockAlertaBtn: {
-        padding: '5px 10px',
-        borderRadius: '8px',
-        backgroundColor: 'var(--color-warning)',
-        color: '#000',
-        fontSize: '11px',
-        fontWeight: 600,
-        flexShrink: 0,
-    },
-    mockEstrellas: {
-        display: 'flex',
-        gap: '4px',
-    },
-    mockPasos: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '6px',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-    },
-    mockPaso: {
-        padding: '4px 10px',
-        borderRadius: '999px',
-        border: '1px solid var(--border-default)',
-        color: 'var(--text-secondary)',
-        fontSize: '11px',
-    },
-    mockPasoOk: {
-        padding: '4px 10px',
-        borderRadius: '999px',
-        background: 'var(--gradient-primary)',
-        color: 'white',
-        fontSize: '11px',
-        fontWeight: 600,
-    },
-    mockCalor: {
-        width: '100%',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(7, 1fr)',
-        gap: '4px',
-    },
-    mockCelda: {
-        height: '22px',
-        borderRadius: '4px',
-    },
-    mockLeyenda: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '6px',
-        margin: 0,
-        fontSize: '11px',
-        color: 'var(--text-muted)',
-    },
-
-    rolesSection: {
-        padding: '80px 60px',
-        maxWidth: '1100px',
-        margin: '0 auto',
-    },
-    rolesGrid: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
-        gap: '20px',
-    },
-    rolCard: {
-        padding: '28px',
-        backgroundColor: 'var(--bg-surface)',
-        borderRadius: 'var(--radius-lg)',
-        border: '1px solid var(--border-subtle)',
-        borderTop: '3px solid var(--color-primary)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '20px',
-    },
-    rolBadge: {
-        display: 'inline-flex',
-        padding: '6px 16px',
-        borderRadius: 'var(--radius-full)',
-        background: 'var(--gradient-primary)',
-        color: 'white',
-        fontSize: 'var(--text-sm)',
-        fontWeight: 'var(--font-bold)',
-        letterSpacing: '1px',
-        alignSelf: 'flex-start',
-    },
-    rolPermisos: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '10px',
-    },
-    rolPermiso: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-    },
-    rolPermisoTxt: {
-        fontSize: 'var(--text-sm)',
-        color: 'var(--text-secondary)',
-    },
-
-    /* Próximamente */
-    proxSection: {
-        padding: '20px 60px 80px',
-        maxWidth: '800px',
-        margin: '0 auto',
-        textAlign: 'center',
-    },
-    proxLista: {
-        display: 'flex',
-        justifyContent: 'center',
-        gap: '12px',
-        flexWrap: 'wrap',
-        marginTop: '28px',
-    },
-    proxChip: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '10px 18px',
-        borderRadius: 'var(--radius-full)',
-        border: '1px dashed var(--border-strong)',
-        backgroundColor: 'var(--bg-surface)',
-        color: 'var(--text-secondary)',
-        fontSize: 'var(--text-sm)',
-    },
-
-    cta: {
-        position: 'relative',
-        textAlign: 'center',
-        padding: '80px 60px',
-        background: 'var(--gradient-full)',
-        overflow: 'hidden',
-    },
-    ctaContent: {
-        position: 'relative',
-        zIndex: 2,
-    },
-    ctaTitle: {
-        fontSize: 'var(--text-3xl)',
-        fontWeight: 'var(--font-bold)',
-        color: 'white',
-        margin: '0 0 12px 0',
-    },
-    ctaDesc: {
-        fontSize: 'var(--text-base)',
-        color: 'rgba(255,255,255,0.75)',
-        marginBottom: '32px',
-    },
-    ctaBtn: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '14px 32px',
-        borderRadius: 'var(--radius-md)',
-        border: 'none',
-        backgroundColor: 'var(--cta-bg)',
-        color: 'var(--cta-text)',
-        fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-bold)',
-        fontFamily: 'var(--font-sans)',
-        cursor: 'pointer',
-        boxShadow: 'var(--shadow-lg)',
-    },
-    ctaDecor1: {
-        position: 'absolute',
-        width: '300px',
-        height: '300px',
-        borderRadius: '50%',
-        backgroundColor: 'rgba(255,255,255,0.06)',
-        top: '-80px',
-        right: '-60px',
-    },
-    ctaDecor2: {
-        position: 'absolute',
-        width: '200px',
-        height: '200px',
-        borderRadius: '50%',
-        backgroundColor: 'rgba(255,255,255,0.06)',
-        bottom: '-60px',
-        left: '-40px',
-    },
-    footer: {
-        padding: '40px 24px',
-        borderTop: '1px solid var(--border-subtle)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '8px',
-        textAlign: 'center',
-    },
-    footerLogo: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-    },
-    footerLogoIcon: {
-        width: '28px',
-        height: '28px',
-        borderRadius: 'var(--radius-sm)',
-        background: 'var(--gradient-primary)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'white',
-        fontWeight: 'var(--font-bold)',
-        fontSize: '14px',
-    },
-    footerLogoText: {
-        color: 'var(--text-primary)',
-        fontWeight: 'var(--font-bold)',
-        letterSpacing: '2px',
-        fontSize: 'var(--text-base)',
-    },
-    footerDesc: {
-        color: 'var(--text-muted)',
-        fontSize: 'var(--text-sm)',
-        margin: 0,
-    },
-    footerCopy: {
-        color: 'var(--text-disabled)',
-        fontSize: 'var(--text-xs)',
-        margin: 0,
-    },
-};

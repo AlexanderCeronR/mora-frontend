@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { BellRing } from 'lucide-react';
+import { BellRing, Volume2, VolumeX } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import { showToast } from '../ui/Toast';
 
@@ -11,26 +11,54 @@ const MOTIVO_LABEL = {
 };
 
 const MAX_VISIBLES = 3;
+const SONIDO_KEY = 'mora_sonido_llamados';
+const REPETIR_MS = 30000; // recordatorio mientras haya pendientes (0 = sin repetir)
+const VOLUMEN = 0.12;     // suave; sube hasta 0.3 si lo quieres más fuerte
 
-const avisoSonoro = () => {
+let audioCtx = null;
+const obtenerCtx = () => {
     try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new Ctx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.frequency.value = 880;
-        gain.gain.value = 0.08;
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
-        setTimeout(() => ctx.close(), 400);
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
     } catch {
-        // sin audio disponible
+        return null;
     }
-    try { navigator.vibrate?.(200); } catch {
+};
+
+const tono = (ctx, freq, inicio, dur) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, inicio);
+    gain.gain.exponentialRampToValueAtTime(VOLUMEN, inicio + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(inicio);
+    osc.stop(inicio + dur + 0.05);
+};
+
+// Dos notas descendentes: "din-don"
+const campana = () => {
+    const ctx = obtenerCtx();
+    if (ctx) {
+        const t = ctx.currentTime;
+        tono(ctx, 880, t, 0.35);
+        tono(ctx, 660, t + 0.22, 0.5);
+    }
+    try { navigator.vibrate?.([150, 80, 150]); } catch {
         // sin vibración
     }
+};
+
+const leerSonido = () => {
+    try { return localStorage.getItem(SONIDO_KEY) !== '0'; }
+    catch { return true; }
 };
 
 const tiempoRelativo = (fecha) => {
@@ -42,7 +70,9 @@ const tiempoRelativo = (fecha) => {
 
 export default function LlamadosAviso() {
     const [llamados, setLlamados] = useState([]);
+    const [sonido, setSonido] = useState(leerSonido);
     const vistos = useRef(new Set());
+    const sonidoRef = useRef(sonido);
 
     const usuario = (() => {
         try { return JSON.parse(localStorage.getItem('usuario') || '{}'); }
@@ -50,6 +80,15 @@ export default function LlamadosAviso() {
     })();
     const rol = usuario?.rol;
     const habilitado = ['ADMIN', 'SUPERVISOR', 'MESERO'].includes(rol);
+
+    useEffect(() => { sonidoRef.current = sonido; }, [sonido]);
+
+    // Los navegadores exigen un toque del usuario antes de permitir audio
+    useEffect(() => {
+        const desbloquear = () => obtenerCtx();
+        window.addEventListener('pointerdown', desbloquear, { once: true });
+        return () => window.removeEventListener('pointerdown', desbloquear);
+    }, []);
 
     useEffect(() => {
         if (!habilitado) return;
@@ -68,7 +107,7 @@ export default function LlamadosAviso() {
                     vistos.current.add(l.id);
                     hayNuevo = true;
                 });
-                if (hayNuevo) avisoSonoro();
+                if (hayNuevo && sonidoRef.current) campana();
 
                 setLlamados(mios);
             } catch {
@@ -81,6 +120,22 @@ export default function LlamadosAviso() {
         return () => clearInterval(interval);
     }, [habilitado, rol, usuario?.id]);
 
+    // Recordatorio suave mientras haya llamados sin atender
+    useEffect(() => {
+        if (!REPETIR_MS || !sonido || llamados.length === 0) return;
+        const interval = setInterval(campana, REPETIR_MS);
+        return () => clearInterval(interval);
+    }, [sonido, llamados.length]);
+
+    const alternarSonido = () => {
+        const nuevo = !sonido;
+        setSonido(nuevo);
+        try { localStorage.setItem(SONIDO_KEY, nuevo ? '1' : '0'); } catch {
+            // sin almacenamiento
+        }
+        if (nuevo) campana(); // vista previa al activarlo
+    };
+
     const atender = async (id) => {
         try {
             await axiosClient.patch(`/llamados/${id}/atender`);
@@ -91,15 +146,27 @@ export default function LlamadosAviso() {
         }
     };
 
-    if (!habilitado || llamados.length === 0) return null;
+    if (!habilitado) return null;
 
     const visibles = llamados.slice(0, MAX_VISIBLES);
     const restantes = llamados.length - visibles.length;
 
     return (
-        <div style={styles.pila} role="alert" aria-live="assertive">
+        <div style={styles.pila}>
+            <button
+                onClick={alternarSonido}
+                aria-label={sonido
+                    ? 'Silenciar avisos de llamados'
+                    : 'Activar sonido de avisos de llamados'}
+                title={sonido ? 'Sonido activado' : 'Sonido silenciado'}
+                style={styles.sonidoBtn}>
+                {sonido
+                    ? <Volume2 size={16} />
+                    : <VolumeX size={16} />}
+            </button>
+
             {visibles.map(l => (
-                <div key={l.id} style={styles.card}>
+                <div key={l.id} style={styles.card} role="alert">
                     <div style={styles.icono}>
                         <BellRing size={18} color="#000" />
                     </div>
@@ -117,7 +184,9 @@ export default function LlamadosAviso() {
                 </div>
             ))}
             {restantes > 0 && (
-                <p style={styles.mas}>+{restantes} llamado{restantes > 1 ? 's' : ''} más</p>
+                <p style={styles.mas}>
+                    +{restantes} llamado{restantes > 1 ? 's' : ''} más
+                </p>
             )}
         </div>
     );
@@ -131,10 +200,28 @@ const styles = {
         width: 'min(360px, calc(100vw - 24px))',
         display: 'flex',
         flexDirection: 'column',
+        alignItems: 'flex-end',
         gap: '8px',
         zIndex: 90,
+        pointerEvents: 'none',
+    },
+    sonidoBtn: {
+        width: '34px',
+        height: '34px',
+        borderRadius: '50%',
+        border: '1px solid var(--border-default)',
+        backgroundColor: 'var(--bg-elevated)',
+        color: 'var(--text-secondary)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+        pointerEvents: 'auto',
     },
     card: {
+        width: '100%',
+        boxSizing: 'border-box',
         display: 'flex',
         alignItems: 'center',
         gap: '10px',
@@ -143,6 +230,7 @@ const styles = {
         border: '1px solid var(--color-warning)',
         backgroundColor: 'var(--bg-elevated)',
         boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+        pointerEvents: 'auto',
     },
     icono: {
         width: '34px',
@@ -183,7 +271,7 @@ const styles = {
     },
     mas: {
         margin: 0,
-        textAlign: 'center',
+        alignSelf: 'center',
         fontSize: '12px',
         color: 'var(--text-muted)',
     },

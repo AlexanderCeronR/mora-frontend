@@ -213,7 +213,6 @@ export default function Landing() {
             {/* Hero */}
             <header className="ld-hero">
                 <div className="ld-hero-bg" aria-hidden="true">
-                    <div className="ld-hero-grid" />
                     <div className="ld-orb ld-orb-a" />
                     <div className="ld-orb ld-orb-b" />
                 </div>
@@ -501,7 +500,6 @@ export default function Landing() {
                 {/* CTA */}
                 <section className="ld-cta-wrap">
                     <div className="ld-cta" data-reveal>
-                        <div className="ld-cta-pattern" aria-hidden="true" />
                         <div className="ld-cta-orb ld-cta-orb-1" aria-hidden="true" />
                         <div className="ld-cta-orb ld-cta-orb-2" aria-hidden="true" />
                         <div className="ld-cta-content">

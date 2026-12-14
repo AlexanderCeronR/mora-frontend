@@ -10,7 +10,6 @@
 
   --ld-glow-a: rgba(68, 49, 153, 0.45);
   --ld-glow-b: rgba(193, 51, 131, 0.22);
-  --ld-grid-line: rgba(255, 255, 255, 0.04);
   --ld-glass: rgba(17, 17, 24, 0.65);
   --ld-card-border-hover: rgba(148, 64, 196, 0.55);
   --ld-card-shadow-hover: 0 18px 40px -18px rgba(68, 49, 153, 0.6);
@@ -32,10 +31,15 @@
   overflow-x: clip;
 }
 
+/* En la landing, el modo claro conserva el grano de papel pero sin cuadrícula */
+[data-theme="light"] body:has(.ld) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
 [data-theme="light"] .ld {
   --ld-glow-a: rgba(0, 0, 0, 0.07);
   --ld-glow-b: rgba(0, 0, 0, 0.04);
-  --ld-grid-line: transparent;
   --ld-glass: rgba(255, 255, 255, 0.8);
   --ld-card-border-hover: #000000;
   --ld-card-shadow-hover: 0 18px 36px -20px rgba(0, 0, 0, 0.35);
@@ -192,16 +196,6 @@
   pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 55%, transparent);
   mask-image: linear-gradient(#000 55%, transparent);
-}
-.ld-hero-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--ld-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--ld-grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%);
 }
 .ld-orb {
   position: absolute;
@@ -800,17 +794,6 @@
   box-shadow: 0 30px 60px -30px rgba(121, 44, 162, 0.6);
 }
 [data-theme="light"] .ld-cta { box-shadow: var(--shadow-xl); }
-.ld-cta-pattern {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000 20%, transparent 75%);
-}
 .ld-cta-orb {
   position: absolute;
   z-index: -1;

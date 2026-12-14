@@ -2,14 +2,14 @@ export default function EmptyState({ icon: Icon, titulo, descripcion, accion, on
     return (
         <div style={styles.wrap}>
             <div style={styles.iconWrap}>
-                {Icon && <Icon size={32} color="var(--text-disabled)" />}
+                {Icon && <Icon size={28} color="var(--color-primary-light)" />}
             </div>
             <h3 style={styles.titulo}>{titulo}</h3>
             {descripcion && (
                 <p style={styles.desc}>{descripcion}</p>
             )}
             {accion && onAccion && (
-                <button onClick={onAccion} style={styles.btn}>
+                <button onClick={onAccion} className="ui-btn ui-btn--ghost" style={styles.btn}>
                     {accion}
                 </button>
             )}
@@ -31,8 +31,8 @@ const styles = {
         width: '64px',
         height: '64px',
         borderRadius: 'var(--radius-xl)',
-        backgroundColor: 'var(--bg-elevated)',
-        border: '1px solid var(--border-subtle)',
+        backgroundColor: 'var(--color-primary-10)',
+        border: '1px solid var(--border-default)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -41,7 +41,7 @@ const styles = {
     titulo: {
         fontSize: 'var(--text-base)',
         fontWeight: 'var(--font-semibold)',
-        color: 'var(--text-secondary)',
+        color: 'var(--text-primary)',
         margin: '0 0 8px 0',
     },
     desc: {
@@ -55,7 +55,7 @@ const styles = {
         padding: '9px 20px',
         borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'transparent',
+        backgroundColor: 'var(--bg-surface)',
         color: 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
         fontFamily: 'var(--font-sans)',

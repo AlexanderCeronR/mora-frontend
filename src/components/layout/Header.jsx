@@ -36,16 +36,20 @@ export default function Header({ menuBtn }) {
 
 const styles = {
     header: {
-        height: '64px',
+        height: '68px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '0 var(--space-4)',
+        gap: '12px',
+        /* a la derecha queda espacio para el botón de sonido de los llamados */
+        padding: '0 64px 0 var(--space-6)',
         borderBottom: '1px solid var(--border-subtle)',
-        backgroundColor: 'var(--bg-surface)',
+        backgroundColor: 'var(--header-bg)',
+        backdropFilter: 'blur(14px) saturate(140%)',
+        WebkitBackdropFilter: 'blur(14px) saturate(140%)',
         position: 'sticky',
         top: 0,
-        zIndex: 10,
+        zIndex: 80,
     },
     left: {
         display: 'flex',
@@ -54,7 +58,8 @@ const styles = {
     },
     titulo: {
         fontSize: 'var(--text-xl)',
-        fontWeight: 'var(--font-semibold)',
+        fontWeight: 'var(--font-bold)',
+        letterSpacing: '-0.01em',
         color: 'var(--text-primary)',
         margin: 0,
         lineHeight: 1.2,
@@ -75,17 +80,18 @@ const styles = {
         gap: '6px',
         padding: '5px 12px',
         borderRadius: 'var(--radius-full)',
-        backgroundColor: 'rgba(34,197,94,0.08)',
-        border: '1px solid rgba(34,197,94,0.2)',
+        backgroundColor: 'var(--color-success-10)',
+        border: '1px solid color-mix(in srgb, var(--color-success) 30%, transparent)',
         color: 'var(--color-success)',
         fontSize: 'var(--text-xs)',
         fontWeight: 'var(--font-medium)',
     },
     dot: {
-        width: '6px',
-        height: '6px',
+        width: '7px',
+        height: '7px',
         borderRadius: '50%',
         backgroundColor: 'var(--color-success)',
+        boxShadow: '0 0 0 3px var(--color-success-10)',
         animation: 'pulse 2s infinite',
     },
 };

@@ -25,11 +25,17 @@ const ESTADOS = {
 // Escala sobria: rojo -> ámbar -> verde
 const ESCALA = ['#c0392b', '#d9822b', '#d4b02a', '#7fae3f', '#2f9e5b'];
 
+const indiceEscala = (prom) =>
+    Math.round(Math.max(0, Math.min(1, (prom - 1) / 4)) * (ESCALA.length - 1));
+
 const colorCelda = (prom) => {
     if (prom == null) return 'transparent';
-    const pos = Math.max(0, Math.min(1, (prom - 1) / 4)) * (ESCALA.length - 1);
-    return ESCALA[Math.round(pos)];
+    return ESCALA[indiceEscala(prom)];
 };
+
+// Ámbar, amarillo y verde claro llevan texto oscuro para que se lea bien
+const textoCelda = (prom) =>
+    [1, 2, 3].includes(indiceEscala(prom)) ? '#1b1505' : '#ffffff';
 
 const estrellas = (n) => (
     <span style={{ display: 'inline-flex', gap: 2 }}>
@@ -58,14 +64,15 @@ function Celda({ dato }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 lineHeight: 1.1,
-                background: vacio ? 'transparent' : colorCelda(dato.promedio),
+                /* la intensidad del color (no la del texto) indica el volumen de datos */
+                background: vacio
+                    ? 'transparent'
+                    : `color-mix(in srgb, ${colorCelda(dato.promedio)} ${Math.round(70 + Math.min(1, dato.conteo / 5) * 30)}%, transparent)`,
                 border: vacio
                     ? '1px dashed var(--border-default)'
                     : '1px solid transparent',
-                color: vacio ? 'var(--text-disabled)' : '#fff',
-                opacity: vacio
-                    ? 0.6
-                    : 0.55 + Math.min(1, dato.conteo / 5) * 0.45,
+                color: vacio ? 'var(--text-disabled)' : textoCelda(dato.promedio),
+                opacity: vacio ? 0.6 : 1,
                 boxSizing: 'border-box',
             }}>
             {vacio ? '' : (
@@ -232,6 +239,7 @@ export default function Calificaciones() {
                                 {[['DIA', 'Día × franja'], ['MESERO', 'Mesero × día']]
                                     .map(([id, label]) => (
                                         <button key={id} onClick={() => setMapa(id)}
+                                            className={mapa === id ? 'ui-chip is-active' : 'ui-chip'}
                                             style={{
                                                 ...styles.toggleBtn,
                                                 ...(mapa === id
@@ -371,6 +379,7 @@ export default function Calificaciones() {
                             )}
 
                             <Button variant="ghost" size="sm"
+                                style={{ alignSelf: 'flex-start' }}
                                 onClick={() => abrirGestion(c)}>
                                 {c.estadoGestion === 'NO_APLICA'
                                     ? 'Abrir seguimiento' : 'Gestionar'}
@@ -429,19 +438,24 @@ const styles = {
     },
     kpiGrid: {
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 170px), 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
         gap: 'var(--space-4)',
     },
     kpiCard: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' },
     kpiTop: { display: 'flex', alignItems: 'center', gap: 'var(--space-3)' },
     kpiIcon: {
-        width: 32, height: 32, borderRadius: 'var(--radius-md)',
+        width: 36, height: 36, flexShrink: 0, borderRadius: 'var(--radius-md)',
         background: 'var(--gradient-primary)',
+        boxShadow: 'var(--shadow-glow)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
     },
-    kpiLabel: { fontSize: 'var(--text-xs)', color: 'var(--text-muted)' },
+    kpiLabel: {
+        fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+        color: 'var(--text-secondary)', lineHeight: 1.3,
+    },
     kpiValor: {
-        margin: 0, fontSize: 'var(--text-2xl)',
+        margin: 0, fontSize: 'var(--text-3xl)', lineHeight: 1.1,
+        fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.01em',
         fontWeight: 'var(--font-bold)', color: 'var(--text-primary)',
     },
     dosCol: {
@@ -450,8 +464,8 @@ const styles = {
     },
     card: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', minWidth: 0 },
     titulo: {
-        margin: 0, fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)',
+        margin: 0, fontSize: 'var(--text-lg)',
+        fontWeight: 'var(--font-bold)', color: 'var(--text-primary)',
     },
     distFila: { display: 'flex', alignItems: 'center', gap: 8 },
     distLabel: { width: 28, fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' },
@@ -467,8 +481,8 @@ const styles = {
     },
     toggle: { display: 'flex', gap: 4 },
     toggleBtn: {
-        padding: '5px 12px', borderRadius: 999,
-        border: '1px solid var(--border-default)', background: 'transparent',
+        minHeight: 32, padding: '5px 12px', borderRadius: 999,
+        border: '1px solid var(--border-default)', background: 'var(--bg-surface)',
         color: 'var(--text-secondary)', fontSize: 'var(--text-xs)',
         fontFamily: 'var(--font-sans)', cursor: 'pointer',
     },
@@ -504,9 +518,9 @@ const styles = {
     tdWrap: { padding: 0 },
     filtros: { display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' },
     input: {
-        padding: '9px 12px', borderRadius: 'var(--radius-md)',
+        minHeight: 40, padding: '9px 12px', borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)',
+        backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)',
         fontSize: 'var(--text-sm)', fontFamily: 'var(--font-sans)',
         outline: 'none', boxSizing: 'border-box',
     },
@@ -516,11 +530,18 @@ const styles = {
     },
     lista: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' },
     item: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' },
-    itemTop: { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
-    itemMeta: { margin: '2px 0 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' },
+    itemTop: {
+        display: 'flex', justifyContent: 'space-between',
+        alignItems: 'flex-start', gap: 8, flexWrap: 'wrap',
+    },
+    itemMeta: { margin: '4px 0 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' },
     comentario: {
-        margin: 0, fontSize: 'var(--text-sm)',
+        margin: 0, padding: '10px 14px',
+        fontSize: 'var(--text-sm)', lineHeight: 1.55,
         color: 'var(--text-primary)', fontStyle: 'italic',
+        backgroundColor: 'var(--bg-elevated)',
+        borderLeft: '3px solid var(--color-primary-light)',
+        borderRadius: '0 var(--radius-md) var(--radius-md) 0',
     },
     nota: { margin: 0, fontSize: 'var(--text-xs)', color: 'var(--text-muted)' },
     vacio: { margin: 0, textAlign: 'center', color: 'var(--text-muted)' },

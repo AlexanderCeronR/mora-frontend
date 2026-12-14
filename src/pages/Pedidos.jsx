@@ -22,6 +22,15 @@ const estadoConfig = {
     PAGADO:         { badge: 'default', label: 'Pagado',         siguiente: null },
 };
 
+// Color de la franja superior de cada tarjeta según el estado
+const ACENTO = {
+    warning: 'var(--color-warning)',
+    info:    'var(--color-info)',
+    primary: 'var(--color-primary-light)',
+    success: 'var(--color-success)',
+    default: 'var(--border-strong)',
+};
+
 const NOTIF_KEY = 'mora_notif_listos';
 const PAGINA = 30;
 
@@ -284,7 +293,8 @@ export default function Pedidos() {
                                     ...styles.filtroBtn,
                                     ...(filtro === e
                                         ? styles.filtroBtnActive : {})
-                                }}>
+                                }}
+                                className={filtro === e ? 'ui-chip is-active' : 'ui-chip'}>
                                 {e === 'TODOS'
                                     ? 'Todos' : e.replace('_', ' ')}
                                 {e !== 'TODOS' && (
@@ -357,7 +367,10 @@ export default function Pedidos() {
                             const llamado = llamados.find(
                             l => l.pedidoId === pedido.id);
                         return (
-                            <Card key={pedido.id} style={styles.pedidoCard}>
+                            <Card key={pedido.id} style={{
+                                ...styles.pedidoCard,
+                                borderTop: `3px solid ${ACENTO[cfg.badge] || 'var(--border-default)'}`,
+                            }}>
 
                                 <div style={styles.pedidoHeader}>
                                     <div style={styles.pedidoIdWrap}>
@@ -455,6 +468,7 @@ export default function Pedidos() {
                                         <button
                                             onClick={() =>
                                                 cancelarPedido(pedido.id)}
+                                            className="ui-soft-btn"
                                             style={styles.cancelarBtn}>
                                             Cancelar
                                         </button>
@@ -649,15 +663,16 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '6px',
+        minHeight: '36px',
         padding: '7px 14px',
         borderRadius: 'var(--radius-full)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'transparent',
+        backgroundColor: 'var(--bg-surface)',
         color: 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
+        fontWeight: 'var(--font-medium)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',
-        transition: 'all var(--transition-fast)',
     },
     filtroBtnActive: {
         background: 'var(--gradient-primary)',
@@ -690,10 +705,11 @@ const styles = {
     },
     searchInput: {
         width: '100%',
+        minHeight: '40px',
         padding: '9px 14px 9px 36px',
         borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-elevated)',
+        backgroundColor: 'var(--bg-surface)',
         color: 'var(--text-primary)',
         fontSize: 'var(--text-sm)',
         fontFamily: 'var(--font-sans)',
@@ -703,10 +719,11 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
+        minHeight: '40px',
         padding: '0 12px',
         borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-elevated)',
+        backgroundColor: 'var(--bg-surface)',
     },
     ordenSelect: {
         padding: '9px 0',
@@ -758,14 +775,15 @@ const styles = {
         flexWrap: 'wrap',
     },
     pedidoId: {
-        fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-semibold)',
+        fontSize: 'var(--text-lg)',
+        fontWeight: 'var(--font-bold)',
         color: 'var(--text-primary)',
     },
     mesaTag: {
         fontSize: 'var(--text-xs)',
         color: 'var(--color-primary-light)',
         backgroundColor: 'var(--color-primary-10)',
+        fontWeight: 'var(--font-semibold)',
         padding: '2px 8px',
         borderRadius: 'var(--radius-full)',
     },
@@ -869,11 +887,13 @@ const styles = {
         gap: 'var(--space-2)',
     },
     cancelarBtn: {
+        minHeight: '34px',
         padding: '7px',
         borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border-default)',
+        border: '1px solid color-mix(in srgb, var(--color-danger) 30%, transparent)',
         backgroundColor: 'transparent',
-        color: 'var(--text-muted)',
+        color: 'var(--color-danger-light)',
+        fontWeight: 'var(--font-medium)',
         fontSize: 'var(--text-sm)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',

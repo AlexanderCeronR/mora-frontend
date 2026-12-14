@@ -197,7 +197,8 @@ export default function Usuarios() {
                                         ...styles.filtroBtn,
                                         ...(filtroRol === r
                                             ? styles.filtroBtnActive : {})
-                                    }}>
+                                    }}
+                                    className={filtroRol === r ? 'ui-chip is-active' : 'ui-chip'}>
                                     {r === 'TODOS'
                                         ? 'Todos'
                                         : r.charAt(0) + r.slice(1).toLowerCase()}
@@ -256,6 +257,7 @@ export default function Usuarios() {
                                 <div style={styles.userAcciones}>
                                     <button
                                         onClick={() => abrirEditar(u)}
+                                        className="ui-btn ui-btn--ghost"
                                         style={styles.editBtn}>
                                         Editar
                                     </button>
@@ -263,6 +265,7 @@ export default function Usuarios() {
                                         <button
                                             onClick={() => eliminarUsuario(
                                                 u.id, u.nombre)}
+                                            className="ui-soft-btn"
                                             style={styles.deleteBtn}>
                                             Eliminar
                                         </button>
@@ -428,6 +431,7 @@ const styles = {
         padding: 'var(--space-4)',
     },
     statNum: {
+        fontVariantNumeric: 'tabular-nums',
         fontSize: 'var(--text-3xl)',
         fontWeight: 'var(--font-bold)',
         color: 'var(--text-primary)',
@@ -436,10 +440,11 @@ const styles = {
     },
     statLabel: {
         fontSize: 'var(--text-xs)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         margin: '4px 0 0 0',
+        fontWeight: 'var(--font-semibold)',
         textTransform: 'uppercase',
-        letterSpacing: '0.5px',
+        letterSpacing: '0.8px',
     },
     topBar: {
         display: 'flex',
@@ -484,15 +489,16 @@ const styles = {
         flexWrap: 'wrap',
     },
     filtroBtn: {
+        minHeight: '36px',
         padding: '7px 14px',
         borderRadius: 'var(--radius-full)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'transparent',
+        backgroundColor: 'var(--bg-surface)',
         color: 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
+        fontWeight: 'var(--font-medium)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',
-        transition: 'all var(--transition-fast)',
     },
     filtroBtnActive: {
         background: 'var(--gradient-primary)',
@@ -552,8 +558,10 @@ const styles = {
     },
     editBtn: {
         flex: 1,
+        minHeight: '36px',
         padding: '7px',
-        borderRadius: 'var(--radius-sm)',
+        fontWeight: 'var(--font-medium)',
+        borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border-default)',
         backgroundColor: 'transparent',
         color: 'var(--text-secondary)',
@@ -564,8 +572,10 @@ const styles = {
     },
     deleteBtn: {
         flex: 1,
+        minHeight: '36px',
         padding: '7px',
-        borderRadius: 'var(--radius-sm)',
+        fontWeight: 'var(--font-medium)',
+        borderRadius: 'var(--radius-md)',
         border: '1px solid',
         borderColor: 'color-mix(in srgb, var(--color-danger) 30%, transparent)',
         backgroundColor: 'transparent',

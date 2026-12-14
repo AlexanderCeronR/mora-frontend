@@ -120,6 +120,7 @@ export default function Mesas() {
                             <button
                                 key={f}
                                 onClick={() => setFiltro(f)}
+                                className={filtro === f ? 'ui-chip is-active' : 'ui-chip'}
                                 style={{
                                     ...styles.filtroBtn,
                                     ...(filtro === f
@@ -176,7 +177,7 @@ export default function Mesas() {
                         return (
                             <Card key={mesa.id} style={{
                                 ...styles.mesaCard,
-                                borderColor: tenue(cfg.color, 40),
+                                borderTop: `3px solid ${cfg.color}`,
                             }}>
                                 <div style={styles.mesaHeader}>
                                     <div style={styles.mesaNumWrap}>
@@ -207,6 +208,7 @@ export default function Mesas() {
                                             <button
                                                 onClick={() => cambiarEstado(
                                                     mesa.id, 'LIBRE')}
+                                                className="ui-soft-btn"
                                                 style={{
                                                     ...styles.estadoBtn,
                                                     color: 'var(--color-success)',
@@ -219,6 +221,7 @@ export default function Mesas() {
                                             <button
                                                 onClick={() => cambiarEstado(
                                                     mesa.id, 'OCUPADA')}
+                                                className="ui-soft-btn"
                                                 style={{
                                                     ...styles.estadoBtn,
                                                     color: 'var(--color-danger)',
@@ -231,6 +234,7 @@ export default function Mesas() {
                                             <button
                                                 onClick={() => cambiarEstado(
                                                     mesa.id, 'RESERVADA')}
+                                                className="ui-soft-btn"
                                                 style={{
                                                     ...styles.estadoBtn,
                                                     color: 'var(--color-warning)',
@@ -245,6 +249,7 @@ export default function Mesas() {
                                 {esAdmin && (
                                     <button
                                         onClick={() => eliminarMesa(mesa.id)}
+                                        className="ui-soft-btn"
                                         style={styles.eliminarBtn}>
                                         Eliminar mesa
                                     </button>
@@ -361,15 +366,16 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '6px',
+        minHeight: '36px',
         padding: '7px 14px',
         borderRadius: 'var(--radius-full)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'transparent',
+        backgroundColor: 'var(--bg-surface)',
         color: 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
+        fontWeight: 'var(--font-medium)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',
-        transition: 'all var(--transition-fast)',
     },
     filtroBtnActive: {
         background: 'var(--gradient-primary)',
@@ -389,32 +395,34 @@ const styles = {
     },
     statCard: {
         textAlign: 'center',
-        padding: 'var(--space-4)',
+        padding: 'var(--space-5) var(--space-4)',
     },
     statNum: {
-        fontSize: 'var(--text-3xl)',
+        fontVariantNumeric: 'tabular-nums',
+        fontSize: 'var(--text-4xl)',
         fontWeight: 'var(--font-bold)',
         margin: 0,
         lineHeight: 1,
     },
     statLabel: {
         fontSize: 'var(--text-xs)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         margin: '4px 0 0 0',
         textTransform: 'uppercase',
-        letterSpacing: '0.5px',
+        letterSpacing: '0.8px',
+        fontWeight: 'var(--font-semibold)',
     },
     grid: {
         display: 'grid',
         gridTemplateColumns:
-            'repeat(auto-fill, minmax(min(100%, 230px), 1fr))',
+            'repeat(auto-fill, minmax(min(100%, 240px), 1fr))',
         gap: 'var(--space-4)',
     },
     mesaCard: {
         display: 'flex',
         flexDirection: 'column',
         gap: 'var(--space-3)',
-        border: '1px solid',
+        border: '1px solid var(--border-subtle)',
     },
     mesaHeader: {
         display: 'flex',
@@ -427,8 +435,8 @@ const styles = {
         gap: '6px',
     },
     mesaNum: {
-        fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-semibold)',
+        fontSize: 'var(--text-lg)',
+        fontWeight: 'var(--font-bold)',
         color: 'var(--text-primary)',
     },
     capacidadRow: {
@@ -446,26 +454,28 @@ const styles = {
         flexWrap: 'wrap',
     },
     estadoBtn: {
-        padding: '5px 10px',
-        borderRadius: 'var(--radius-sm)',
+        flex: '1 1 auto',
+        minHeight: '34px',
+        padding: '6px 12px',
+        borderRadius: 'var(--radius-md)',
         border: '1px solid',
         backgroundColor: 'transparent',
-        fontSize: 'var(--text-xs)',
+        fontSize: 'var(--text-sm)',
+        fontWeight: 'var(--font-semibold)',
+        fontFamily: 'var(--font-sans)',
+        cursor: 'pointer',
+    },
+    eliminarBtn: {
+        minHeight: '34px',
+        padding: '6px 12px',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid color-mix(in srgb, var(--color-danger) 35%, transparent)',
+        backgroundColor: 'transparent',
+        color: 'var(--color-danger-light)',
+        fontSize: 'var(--text-sm)',
         fontWeight: 'var(--font-medium)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',
-        transition: 'all var(--transition-fast)',
-    },
-    eliminarBtn: {
-        padding: '5px 10px',
-        borderRadius: 'var(--radius-sm)',
-        border: '1px solid var(--border-default)',
-        backgroundColor: 'transparent',
-        color: 'var(--text-disabled)',
-        fontSize: 'var(--text-xs)',
-        fontFamily: 'var(--font-sans)',
-        cursor: 'pointer',
-        marginTop: 'var(--space-1)',
     },
     vacio: {
         gridColumn: '1 / -1',

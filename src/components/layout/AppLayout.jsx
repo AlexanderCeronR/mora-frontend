@@ -11,14 +11,17 @@ export default function AppLayout({ children }) {
 
     return (
         <div style={{ display: 'flex', minHeight: '100vh',
-            backgroundColor: 'var(--bg-base)' }}>
+            backgroundColor: 'transparent' }}>
             <Sidebar isMobile={isMobile} abierto={abierto}
                 onClose={() => setAbierto(false)} />
 
             {isMobile && abierto && (
                 <div onClick={() => setAbierto(false)}
+                    className="ui-overlay"
                     style={{ position: 'fixed', inset: 0, zIndex: 150,
-                        backgroundColor: 'rgba(0,0,0,0.55)' }} />
+                        backgroundColor: 'var(--overlay-bg)',
+                        backdropFilter: 'blur(3px)',
+                        WebkitBackdropFilter: 'blur(3px)' }} />
             )}
 
             <div style={{
@@ -31,15 +34,20 @@ export default function AppLayout({ children }) {
                     menuBtn={isMobile && (
                         <button onClick={() => setAbierto(true)}
                             aria-label="Abrir menú"
-                            style={{ background: 'none', border: 'none',
+                            className="ui-icon-btn"
+                            style={{ background: 'var(--bg-surface)',
+                                border: '1px solid var(--border-default)',
+                                borderRadius: 'var(--radius-md)',
                                 color: 'var(--text-primary)',
                                 cursor: 'pointer', display: 'flex',
-                                padding: 4 }}>
+                                alignItems: 'center', justifyContent: 'center',
+                                width: 40, height: 40, flexShrink: 0 }}>
                             <Menu size={22} />
                         </button>
                     )} />
-                <main style={{ flex: 1,
-                    padding: isMobile ? 'var(--space-4)' : 'var(--space-6)' }}>
+                <main style={{ flex: 1, width: '100%',
+                    maxWidth: '1480px', margin: '0 auto',
+                    padding: isMobile ? 'var(--space-4)' : 'var(--space-8)' }}>
                     {children}
                 </main>
             </div>

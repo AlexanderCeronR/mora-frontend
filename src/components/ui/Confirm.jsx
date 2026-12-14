@@ -3,8 +3,8 @@ import { AlertTriangle } from 'lucide-react';
 
 export default function Confirm({ titulo, mensaje, onConfirmar, onCancelar, variante = 'danger' }) {
     return (
-        <div style={styles.overlay}>
-            <div style={styles.dialog}>
+        <div className="ui-overlay" style={styles.overlay}>
+            <div role="alertdialog" aria-modal="true" style={styles.dialog}>
                 <div style={{
                     ...styles.iconWrap,
                     backgroundColor: variante === 'danger'
@@ -38,8 +38,9 @@ const styles = {
     overlay: {
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.7)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'var(--overlay-bg)',
+        backdropFilter: 'blur(6px)',
+        WebkitBackdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -59,25 +60,25 @@ const styles = {
         gap: 'var(--space-4)',
         textAlign: 'center',
         boxShadow: 'var(--shadow-xl)',
-        animation: 'fadeInScale 0.2s ease',
+        animation: 'fadeInScale 220ms var(--ease-out)',
     },
     iconWrap: {
         width: '52px',
         height: '52px',
-        borderRadius: 'var(--radius-lg)',
+        borderRadius: '50%',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
     },
     titulo: {
         fontSize: 'var(--text-lg)',
-        fontWeight: 'var(--font-semibold)',
+        fontWeight: 'var(--font-bold)',
         color: 'var(--text-primary)',
         margin: 0,
     },
     mensaje: {
         fontSize: 'var(--text-sm)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         lineHeight: 1.6,
         margin: 0,
     },

@@ -25,15 +25,6 @@ const PALETA = [
     { base: '#f59e0b', light: '#fde047' },
 ];
 
-// Paleta blanco y negro, plana (modo claro)
-const PALETA_BN = [
-    { base: '#000000', light: '#000000' },
-    { base: '#404040', light: '#404040' },
-    { base: '#808080', light: '#808080' },
-    { base: '#b3b3b3', light: '#b3b3b3' },
-    { base: '#d9d9d9', light: '#d9d9d9' },
-];
-
 const TooltipEstilo = {
     contentStyle: {
         backgroundColor: 'var(--bg-elevated)',
@@ -41,7 +32,7 @@ const TooltipEstilo = {
         borderRadius: '10px',
         color: 'var(--text-primary)',
         fontSize: '13px',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+        boxShadow: 'var(--shadow-lg)',
     },
     itemStyle: { color: 'var(--text-primary)' },
 };
@@ -77,17 +68,15 @@ const defsTorta = (prefijo, paleta) => (
     </defs>
 );
 
-// Sombra: negra en modo claro, de color en modo oscuro
+// Sombra de color: más suave en modo claro
 const sombra = (color, claro) => ({
-    filter: claro
-        ? 'drop-shadow(0 6px 6px rgba(0,0,0,0.35))'
-        : `drop-shadow(0 6px 8px ${color}66)`,
+    filter: `drop-shadow(0 6px 8px ${color}${claro ? '40' : '66'})`,
 });
 
 export default function Ventas() {
     const { theme } = useTheme();
     const claro = theme === 'light';
-    const paleta = claro ? PALETA_BN : PALETA;
+    const paleta = PALETA;
 
     const [datos, setDatos] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -169,24 +158,22 @@ export default function Ventas() {
             label: 'Total Ventas',
             valor: `$${datos?.totalVentas?.toLocaleString() || 0}`,
             icon: TrendingUp,
-            color: claro ? '#000000' : '#8b73f0',
+            color: claro ? '#443199' : '#8b73f0',
             gradient: 'var(--gradient-primary)',
         },
         {
             label: 'Total Pedidos',
             valor: datos?.totalPedidos || 0,
             icon: ShoppingBag,
-            color: claro ? '#000000' : '#c067ea',
+            color: claro ? '#792CA2' : '#c067ea',
             gradient: 'var(--gradient-accent)',
         },
         {
             label: 'Pagos Registrados',
             valor: datos?.totalPagos || 0,
             icon: CreditCard,
-            color: claro ? '#000000' : '#f777b6',
-            gradient: claro
-                ? '#000000'
-                : 'linear-gradient(135deg, #C13383, #E05454)',
+            color: claro ? '#b02a77' : '#f777b6',
+            gradient: 'linear-gradient(135deg, #C13383, #E05454)',
         },
         {
             label: 'Ticket Promedio',
@@ -195,10 +182,8 @@ export default function Ventas() {
                     .toLocaleString()
                 : 0}`,
             icon: Receipt,
-            color: claro ? '#000000' : '#ff9494',
-            gradient: claro
-                ? '#000000'
-                : 'linear-gradient(135deg, #E05454, #f59e0b)',
+            color: claro ? '#C53A3A' : '#ff9494',
+            gradient: 'linear-gradient(135deg, #E05454, #f59e0b)',
         },
     ];
 
@@ -299,8 +284,8 @@ export default function Ventas() {
                                 <Bar
                                     dataKey="cantidad"
                                     radius={[8, 8, 0, 0]}
-                                    stroke={claro ? '#000000' : 'none'}
-                                    strokeWidth={claro ? 1 : 0}>
+                                    stroke="none"
+                                    strokeWidth={0}>
                                     {datosProductos.map((_, i) => (
                                         <Cell
                                             key={i}
@@ -338,8 +323,8 @@ export default function Ventas() {
                                     outerRadius={82}
                                     paddingAngle={4}
                                     cornerRadius={6}
-                                    stroke={claro ? '#000000' : 'none'}
-                                    strokeWidth={claro ? 1 : 0}>
+                                    stroke="none"
+                                    strokeWidth={0}>
                                     {datosCategorias.map((_, i) => (
                                         <Cell
                                             key={i}
@@ -369,9 +354,7 @@ export default function Ventas() {
                         <div style={styles.graficaHeader}>
                             <div style={{
                                 ...styles.graficaIcono,
-                                background: claro
-                                    ? '#000000'
-                                    : 'linear-gradient(135deg, #C13383, #E05454)'
+                                background: 'linear-gradient(135deg, #C13383, #E05454)'
                             }}>
                                 <Wallet size={15} color="white" />
                             </div>
@@ -392,8 +375,8 @@ export default function Ventas() {
                                     outerRadius={82}
                                     paddingAngle={4}
                                     cornerRadius={6}
-                                    stroke={claro ? '#000000' : 'none'}
-                                    strokeWidth={claro ? 1 : 0}>
+                                    stroke="none"
+                                    strokeWidth={0}>
                                     {datosMetodos.map((_, i) => (
                                         <Cell
                                             key={i}

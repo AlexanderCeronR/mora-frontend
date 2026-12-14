@@ -237,98 +237,105 @@ body {
 }
 
 /* =====================
-   MODO CLARO — blanco y negro
+   MODO CLARO — lavanda con la paleta de marca
+   Mismos morados y magenta del modo oscuro, ajustados para
+   mantener contraste 4.5:1 sobre fondos claros.
    ===================== */
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Todo el color de marca pasa a negro */
-  --color-primary:         #000000;
-  --color-secondary:       #000000;
-  --color-accent:          #000000;
-  --color-danger:          #000000;
-  --color-primary-light:   #000000;
-  --color-primary-dark:    #000000;
-  --color-secondary-light: #000000;
-  --color-accent-light:    #000000;
-  --color-danger-light:    #000000;
+  /* Paleta principal (igual que el modo oscuro) */
+  --color-primary:     #443199;
+  --color-secondary:   #792CA2;
+  --color-accent:      #C13383;
+  --color-danger:      #C53A3A;
 
-  --color-primary-10:   rgba(0,0,0,0.06);
-  --color-secondary-10: rgba(0,0,0,0.06);
-  --color-accent-10:    rgba(0,0,0,0.06);
-  --color-danger-10:    rgba(0,0,0,0.06);
+  /* Variaciones: en claro las "light" se usan como texto e íconos,
+     así que van un poco más oscuras para conservar el contraste */
+  --color-primary-light:    #5a45b8;
+  --color-primary-dark:     #2e2170;
+  --color-secondary-light:  #7f33aa;
+  --color-accent-light:     #b02a77;
+  --color-danger-light:     #d04848;
 
-  /* Los degradados pasan a negro sólido */
-  --gradient-primary: #000000;
-  --gradient-accent:  #000000;
-  --gradient-full:    #000000;
-  --gradient-danger:  #000000;
+  --color-primary-10:   rgba(68, 49, 153, 0.08);
+  --color-secondary-10: rgba(121, 44, 162, 0.08);
+  --color-accent-10:    rgba(193, 51, 131, 0.08);
+  --color-danger-10:    rgba(197, 58, 58, 0.08);
 
-  /* Fondos */
+  /* Gradientes de marca */
+  --gradient-primary: linear-gradient(135deg, #443199, #792CA2);
+  --gradient-accent:  linear-gradient(135deg, #792CA2, #C13383);
+  --gradient-full:    linear-gradient(135deg, #443199, #792CA2, #C13383);
+  --gradient-danger:  linear-gradient(135deg, #C13383, #E05454);
+
+  /* Fondos: base transparente para dejar ver el fondo del body */
   --bg-base:     transparent;
   --bg-surface:  #ffffff;
-  --bg-elevated: #f5f5f5;
-  --bg-overlay:  #ebebeb;
-  --bg-hover:    #e0e0e0;
+  --bg-elevated: #f5f3fb;
+  --bg-overlay:  #ece8f7;
+  --bg-hover:    #e7e2f5;
 
-  /* Bordes */
-  --border-subtle:  #d9d9d9;
-  --border-default: #8c8c8c;
-  --border-strong:  #000000;
+  /* Bordes con un toque lavanda */
+  --border-subtle:  #e8e4f2;
+  --border-default: #d5cfe6;
+  --border-strong:  #aea4cc;
 
-  /* Texto */
-  --text-primary:   #000000;
-  --text-secondary: #1a1a1a;
-  --text-muted:     #404040;
-  --text-disabled:  #737373;
+  /* Texto: tinta azul-violeta en lugar de negro puro */
+  --text-primary:   #17132e;
+  --text-secondary: #46405f;
+  --text-muted:     #6a6487;
+  --text-disabled:  #9d97b5;
 
-  /* Estados en blanco y negro */
-  --color-success: #000000;
-  --color-warning: #000000;
-  --color-info:    #000000;
+  /* Estados con color, más oscuros para fondo claro */
+  --color-success: #15803d;
+  --color-warning: #d97706;
+  --color-info:    #2563eb;
 
-  /* Sombras suaves, sin resplandor de color */
-  --shadow-sm:  0 1px 2px rgba(0,0,0,0.12);
-  --shadow-md:  0 4px 12px rgba(0,0,0,0.15);
-  --shadow-lg:  0 8px 24px rgba(0,0,0,0.18);
-  --shadow-xl:  0 16px 48px rgba(0,0,0,0.22);
-  --shadow-glow: 0 2px 8px rgba(0,0,0,0.25);
-  --shadow-glow-accent: 0 2px 8px rgba(0,0,0,0.25);
+  /* Sombras teñidas de violeta para dar profundidad */
+  --shadow-sm:  0 1px 2px rgba(46, 33, 112, 0.06), 0 1px 3px rgba(46, 33, 112, 0.08);
+  --shadow-md:  0 4px 14px -2px rgba(46, 33, 112, 0.12);
+  --shadow-lg:  0 12px 28px -6px rgba(46, 33, 112, 0.16);
+  --shadow-xl:  0 24px 56px -12px rgba(46, 33, 112, 0.22);
+  --shadow-glow: 0 8px 22px -6px rgba(68, 49, 153, 0.45);
+  --shadow-glow-accent: 0 8px 22px -6px rgba(193, 51, 131, 0.4);
 
-  --nav-bg:   rgba(255,255,255,0.85);
-  --cta-bg:   #000000;
-  --cta-text: #ffffff;
+  --nav-bg:   rgba(255, 255, 255, 0.72);
+  --cta-bg:   #ffffff;
+  --cta-text: #443199;
 
-  --btn3d-bg:     linear-gradient(180deg, #4d4d4d 0%, #000000 60%, #000000 100%);
+  --btn3d-bg:     linear-gradient(180deg, #7d66e6 0%, #443199 55%, #2e2170 100%);
   --btn3d-text:   #ffffff;
-  --btn3d-edge:   #000000;
-  --btn3d-shine:  rgba(255,255,255,0.35);
-  --btn3d-shadow: rgba(0,0,0,0.45);
+  --btn3d-edge:   #241a5e;
+  --btn3d-shine:  rgba(255, 255, 255, 0.45);
+  --btn3d-shadow: rgba(68, 49, 153, 0.35);
 
   --cliente-card:   #ffffff;
-  --cliente-chip:   #f5f5f5;
-  --cliente-price:  #000000;
-  --cliente-brand:  #000000;
+  --cliente-chip:   #f5f3fb;
+  --cliente-price:  #C13383;
+  --cliente-brand:  linear-gradient(135deg, #443199, #792CA2);
   --cliente-onbrand: #ffffff;
 }
 
 [data-theme="light"] ::selection {
-  background: #000;
+  background: #443199;
   color: #fff;
 }
 
 /* =====================
-   TEXTURA — modo claro
+   FONDO — modo claro
+   Lavanda con brillos suaves de la marca y grano fino.
    ===================== */
 [data-theme="light"] body {
-  background-color: #ffffff;
+  background-color: #f6f4fc;
   background-image:
     /* grano fino tipo papel */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    /* cuadrícula muy tenue */
-    linear-gradient(rgba(0,0,0,0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,0,0,0.035) 1px, transparent 1px);
-  background-size: 200px 200px, 32px 32px, 32px 32px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(55% 45% at 0% 0%, rgba(68, 49, 153, 0.12), transparent 70%),
+    radial-gradient(45% 40% at 100% 0%, rgba(193, 51, 131, 0.09), transparent 70%),
+    radial-gradient(60% 50% at 50% 100%, rgba(121, 44, 162, 0.08), transparent 70%);
+  background-size: 200px 200px, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-attachment: fixed;
 }
 

@@ -87,10 +87,10 @@ export default function ThemeSwitch() {
                     ? 'none' : 'background-color 0.3s ease',
             }}>
             {/* Íconos de fondo */}
-            <Moon size={14} color={claro ? '#737373' : '#f0f0ff'}
+            <Moon size={14} color={claro ? '#9d97b5' : '#f0f0ff'}
                 style={{ position: 'absolute', left: 10, top: 9,
                     opacity: 1 - progreso * 0.6 }} />
-            <Sun size={14} color={claro ? '#000000' : '#a0a0c0'}
+            <Sun size={14} color={claro ? '#792CA2' : '#a0a0c0'}
                 style={{ position: 'absolute', right: 10, top: 9,
                     opacity: 0.4 + progreso * 0.6 }} />
 
@@ -102,7 +102,9 @@ export default function ThemeSwitch() {
                 width: PERILLA,
                 height: PERILLA,
                 borderRadius: '50%',
-                backgroundColor: progreso > 0.5 ? '#000000' : '#f0f0ff',
+                background: progreso > 0.5
+                    ? 'linear-gradient(135deg, #443199, #792CA2)'
+                    : '#f0f0ff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

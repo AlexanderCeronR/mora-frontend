@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import { showToast } from '../components/ui/Toast';
 import ThemeSwitch from '../components/ui/ThemeSwitch';
-import { useTheme } from '../context/ThemeContext';
 import {
     ShoppingBag, Plus, Minus, CheckCircle, Clock,
     UtensilsCrossed, Salad, GlassWater, CakeSlice, Utensils,
@@ -36,8 +35,6 @@ const estadoConfig = {
 
 export default function ClienteMenu() {
     const { mesaId } = useParams();
-    const { theme } = useTheme();
-    const claro = theme === 'light';
     const [productos, setProductos] = useState([]);
     const [carrito, setCarrito] = useState({});
     const [filtro, setFiltro] = useState('TODOS');
@@ -476,7 +473,7 @@ export default function ClienteMenu() {
                             return (
                                 <div style={{
                                     ...styles.estadoIconWrap,
-                                    background: claro ? '#000000' : cfg.gradient
+                                    background: cfg.gradient
                                 }}>
                                     <EstadoIcon size={40} color="white" />
                                 </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import { showToast } from '../components/ui/Toast';
@@ -7,10 +7,17 @@ import { useTheme } from '../context/ThemeContext';
 import {
     ShoppingBag, Plus, Minus, CheckCircle, Clock,
     UtensilsCrossed, Salad, GlassWater, CakeSlice, Utensils,
-    ChefHat, PackageCheck, Receipt, Hourglass, Star
+    ChefHat, PackageCheck, Receipt, Hourglass, Star, BellRing, X
 } from 'lucide-react';
 
 const categorias = ['TODOS', 'PLATO FUERTE', 'ENTRADA', 'BEBIDA', 'POSTRE'];
+
+const MOTIVOS = [
+    { id: 'ASISTENCIA', label: 'Necesito ayuda' },
+    { id: 'CUENTA', label: 'Quiero la cuenta' },
+    { id: 'AGUA_SERVILLETAS', label: 'Agua o servilletas' },
+    { id: 'OTRO', label: 'Otra solicitud' },
+];
 
 const categoriaIcon = {
     'PLATO FUERTE': UtensilsCrossed,
@@ -50,6 +57,11 @@ export default function ClienteMenu() {
         catch { return false; }
     });
 
+        // Llamado al mesero
+    const [panelLlamado, setPanelLlamado] = useState(false);
+    const [enviandoLlamado, setEnviandoLlamado] = useState(false);
+    const habiaPendiente = useRef(false);
+
     const cargarEstado = useCallback(async (token) => {
         try {
             const res = await axiosClient.get(
@@ -60,6 +72,36 @@ export default function ClienteMenu() {
             showToast('Error al cargar el estado', 'error');
         }
     }, []);
+
+        // Avisa al cliente cuando el mesero atendió su llamado
+    useEffect(() => {
+        if (!estadoPedido) return;
+        if (habiaPendiente.current && !estadoPedido.llamadoPendiente) {
+            showToast('Tu mesero ya va en camino', 'success');
+        }
+        habiaPendiente.current = !!estadoPedido.llamadoPendiente;
+    }, [estadoPedido]);
+
+    const llamarMesero = async (motivo) => {
+        setEnviandoLlamado(true);
+        try {
+            const token = localStorage.getItem(tokenKey);
+            const res = await axiosClient.post(
+                `/publico/pedido/${token}/llamar-mesero`,
+                { motivo }
+            );
+            showToast(res.data.mensaje || 'Mesero avisado', 'success');
+            setPanelLlamado(false);
+            cargarEstado(token);
+        } catch (err) {
+            showToast(
+                err.response?.data?.message || 'No se pudo avisar al mesero',
+                'error'
+            );
+        } finally {
+            setEnviandoLlamado(false);
+        }
+    };
 
     const cargarMenu = async () => {
         try {
@@ -603,6 +645,53 @@ export default function ClienteMenu() {
                     </div>
                 </div>
             )}
+                        {/* Llamar al mesero */}
+            {vista === 'ESTADO' && estadoPedido?.puedeLlamar && (
+                <>
+                    {estadoPedido.llamadoPendiente ? (
+                        <div style={styles.llamadoAviso}>
+                            <BellRing size={16} />
+                            Mesero avisado
+                        </div>
+                    ) : (
+                        <button
+                            onClick={() => setPanelLlamado(true)}
+                            style={styles.llamadoFab}>
+                            <BellRing size={18} />
+                            Llamar al mesero
+                        </button>
+                    )}
+
+                    {panelLlamado && (
+                        <div style={styles.sheetFondo}
+                            onClick={() => setPanelLlamado(false)}>
+                            <div style={styles.sheet}
+                                onClick={e => e.stopPropagation()}>
+                                <div style={styles.sheetHeader}>
+                                    <p style={styles.sheetTitulo}>
+                                        ¿En qué podemos ayudarte?
+                                    </p>
+                                    <button
+                                        onClick={() => setPanelLlamado(false)}
+                                        aria-label="Cerrar"
+                                        style={styles.sheetCerrar}>
+                                        <X size={18} />
+                                    </button>
+                                </div>
+                                {MOTIVOS.map(m => (
+                                    <button
+                                        key={m.id}
+                                        disabled={enviandoLlamado}
+                                        onClick={() => llamarMesero(m.id)}
+                                        style={styles.sheetOpcion}>
+                                        {m.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </>
+            )}
         </div>
     );
 }
@@ -1133,6 +1222,93 @@ const styles = {
         cursor: 'pointer',
     },
     calGracias: { fontSize: '13px', color: 'var(--text-muted)', margin: 0 },
+        llamadoFab: {
+        position: 'fixed',
+        bottom: '20px',
+        right: '20px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        padding: '12px 18px',
+        borderRadius: '28px',
+        border: 'none',
+        background: 'var(--cliente-brand)',
+        color: 'white',
+        fontSize: '14px',
+        fontWeight: '600',
+        fontFamily: 'Inter, sans-serif',
+        cursor: 'pointer',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+        zIndex: 40,
+    },
+    llamadoAviso: {
+        position: 'fixed',
+        bottom: '20px',
+        right: '20px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        padding: '12px 18px',
+        borderRadius: '28px',
+        border: '1px solid var(--border-default)',
+        backgroundColor: 'var(--cliente-card)',
+        color: 'var(--text-primary)',
+        fontSize: '14px',
+        fontWeight: '600',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+        zIndex: 40,
+    },
+    sheetFondo: {
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+        zIndex: 60,
+    },
+    sheet: {
+        width: '100%',
+        maxWidth: '600px',
+        boxSizing: 'border-box',
+        backgroundColor: 'var(--cliente-card)',
+        borderTopLeftRadius: '18px',
+        borderTopRightRadius: '18px',
+        padding: '20px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+    },
+    sheetHeader: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: '4px',
+    },
+    sheetTitulo: {
+        fontSize: '16px',
+        fontWeight: '700',
+        color: 'var(--text-primary)',
+        margin: 0,
+    },
+    sheetCerrar: {
+        background: 'none',
+        border: 'none',
+        color: 'var(--text-muted)',
+        cursor: 'pointer',
+        padding: '4px',
+    },
+    sheetOpcion: {
+        padding: '14px',
+        borderRadius: '10px',
+        border: '1px solid var(--border-default)',
+        backgroundColor: 'var(--cliente-chip)',
+        color: 'var(--text-primary)',
+        fontSize: '15px',
+        fontFamily: 'Inter, sans-serif',
+        textAlign: 'left',
+        cursor: 'pointer',
+    },
     pollingInfo: { display: 'flex', alignItems: 'center', gap: '6px' },
     pollingTxt: { fontSize: '11px', color: 'var(--text-disabled)' },
 };

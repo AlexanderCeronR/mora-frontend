@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import useMediaQuery from '../../hooks/useMediaQuery';
+import LlamadosAviso from './LlamadosAviso';
 
 export default function AppLayout({ children }) {
     const isMobile = useMediaQuery('(max-width: 768px)');
@@ -42,6 +43,7 @@ export default function AppLayout({ children }) {
                     {children}
                 </main>
             </div>
+            <LlamadosAviso />
         </div>
     );
 }

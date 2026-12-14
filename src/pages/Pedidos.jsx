@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import Card from '../components/ui/Card';
@@ -8,7 +8,7 @@ import Modal from '../components/ui/Modal';
 import Select from '../components/ui/Select';
 import { showToast } from '../components/ui/Toast';
 import {
-    Plus, ShoppingBag, Clock, ChevronRight, Search, ArrowUpDown
+    Plus, ShoppingBag, Clock, ChevronRight, Search, ArrowUpDown, BellRing
 } from 'lucide-react';
 import Confirm from '../components/ui/Confirm';
 import useConfirm from '../hooks/useConfirm';
@@ -24,6 +24,13 @@ const estadoConfig = {
 
 const NOTIF_KEY = 'mora_notif_listos';
 const PAGINA = 30;
+
+const MOTIVO_LABEL = {
+    ASISTENCIA: 'Necesita ayuda',
+    CUENTA: 'Pide la cuenta',
+    AGUA_SERVILLETAS: 'Agua o servilletas',
+    OTRO: 'Otra solicitud',
+};
 
 const leerNotificados = () => {
     try {
@@ -42,6 +49,8 @@ export default function Pedidos() {
     const [busqueda, setBusqueda] = useState('');
     const [orden, setOrden] = useState('RECIENTES'); // RECIENTES | ANTIGUOS
     const [visibles, setVisibles] = useState(PAGINA);
+    const [llamados, setLlamados] = useState([]);
+    const avisados = useRef(new Set());
     const [modalCrear, setModalCrear] = useState(false);
     const { confirm, config } = useConfirm();
     const [nuevoPedido, setNuevoPedido] = useState({
@@ -59,6 +68,9 @@ export default function Pedidos() {
         'LISTO', 'ENTREGADO', 'PAGADO'];
 
     const puedeCrear = ['ADMIN', 'MESERO', 'SUPERVISOR']
+        .includes(usuario?.rol);
+
+    const puedeVerLlamados = ['ADMIN', 'MESERO', 'SUPERVISOR']
         .includes(usuario?.rol);
 
     useEffect(() => { cargarDatos(); }, []);
@@ -85,6 +97,24 @@ export default function Pedidos() {
                     notificados.push(p.id);
                     cambio = true;
                 });
+                    // Llamados de clientes: ADMIN y SUPERVISOR ven todos, MESERO solo los suyos
+    useEffect(() => {
+        if (!puedeVerLlamados) return;
+        const revisar = async () => {
+            try {
+                const res = await axiosClient.get('/llamados/pendientes');
+                const veTodos = ['ADMIN', 'SUPERVISOR'].includes(usuario?.rol);
+                setLlamados(res.data.filter(
+                    l => veTodos || l.meseroId === usuario?.id
+                ));
+            } catch {
+                // silencioso
+            }
+        };
+        revisar();
+        const interval = setInterval(revisar, 10000);
+        return () => clearInterval(interval);
+    }, [puedeVerLlamados, usuario?.rol, usuario?.id]);
 
                 if (cambio) {
                     localStorage.setItem(
@@ -143,6 +173,16 @@ export default function Pedidos() {
             cargarDatos();
         } catch {
             showToast('No se puede cancelar un pedido pagado', 'error');
+        }
+    };
+
+    const atenderLlamado = async (id) => {
+        try {
+            await axiosClient.patch(`/llamados/${id}/atender`);
+            setLlamados(prev => prev.filter(l => l.id !== id));
+            showToast('Llamado atendido', 'success');
+        } catch {
+            showToast('No se pudo marcar como atendido', 'error');
         }
     };
 
@@ -314,6 +354,8 @@ export default function Pedidos() {
                     {pedidosMostrados.map(pedido => {
                         const cfg = estadoConfig[pedido.estado]
                             || estadoConfig.PENDIENTE;
+                            const llamado = llamados.find(
+                            l => l.pedidoId === pedido.id);
                         return (
                             <Card key={pedido.id} style={styles.pedidoCard}>
 
@@ -333,6 +375,21 @@ export default function Pedidos() {
                                         {cfg.label}
                                     </Badge>
                                 </div>
+
+                            {llamado && (
+                                    <div style={styles.llamadoBanner}>
+                                        <span style={styles.llamadoTxt}>
+                                            <BellRing size={14} />
+                                            {MOTIVO_LABEL[llamado.motivo]}
+                                        </span>
+                                        <button
+                                            onClick={() =>
+                                                atenderLlamado(llamado.id)}
+                                            style={styles.llamadoBtn}>
+                                            Atendido
+                                        </button>
+                                    </div>
+                                )}
 
                                 <div style={styles.pedidoMeta}>
                                     <span style={styles.meseroNombre}>
@@ -711,6 +768,36 @@ const styles = {
         backgroundColor: 'var(--color-primary-10)',
         padding: '2px 8px',
         borderRadius: 'var(--radius-full)',
+    },
+        llamadoBanner: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 'var(--space-2)',
+        padding: '8px 12px',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid var(--color-warning)',
+        backgroundColor:
+            'color-mix(in srgb, var(--color-warning) 12%, transparent)',
+    },
+    llamadoTxt: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+        fontSize: 'var(--text-sm)',
+        fontWeight: 'var(--font-semibold)',
+        color: 'var(--text-primary)',
+    },
+    llamadoBtn: {
+        padding: '5px 12px',
+        borderRadius: 'var(--radius-md)',
+        border: 'none',
+        background: 'var(--color-warning)',
+        color: '#000',
+        fontSize: 'var(--text-xs)',
+        fontWeight: 'var(--font-semibold)',
+        fontFamily: 'var(--font-sans)',
+        cursor: 'pointer',
     },
     pedidoMeta: {
         display: 'flex',

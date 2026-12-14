@@ -181,7 +181,9 @@ const styles = {
         padding: '10px 12px',
         borderRadius: 'var(--radius-md)',
         border: 'none',
-        backgroundColor: 'transparent',
+        // 'background' (no backgroundColor) para que coincida con navItemActive:
+        // si se mezclan, React borra el fondo al salir de la sección activa.
+        background: 'transparent',
         color: 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
         fontWeight: 'var(--font-medium)',

@@ -175,6 +175,7 @@ export default function Menu() {
                 <div style={styles.tabs}>
                     <button
                         onClick={() => setFiltroCategoria('TODOS')}
+                        className={filtroCategoria === 'TODOS' ? 'ui-tab is-active' : 'ui-tab'}
                         style={{
                             ...styles.tab,
                             ...(filtroCategoria === 'TODOS'
@@ -192,6 +193,7 @@ export default function Menu() {
                             <button
                                 key={cat}
                                 onClick={() => setFiltroCategoria(cat)}
+                                className={filtroCategoria === cat ? 'ui-tab is-active' : 'ui-tab'}
                                 style={{
                                     ...styles.tab,
                                     ...(filtroCategoria === cat
@@ -293,14 +295,15 @@ export default function Menu() {
                                             onClick={() => cambiarDisponibilidad(
                                                 producto.id, producto.disponible
                                             )}
+                                            className="ui-soft-btn"
                                             style={{
                                                 ...styles.accionBtn,
                                                 color: producto.disponible
                                                     ? 'var(--color-warning)'
                                                     : 'var(--color-success)',
                                                 borderColor: producto.disponible
-                                                    ? 'var(--color-warning)30'
-                                                    : 'var(--color-success)30',
+                                                    ? 'color-mix(in srgb, var(--color-warning) 35%, transparent)'
+                                                    : 'color-mix(in srgb, var(--color-success) 35%, transparent)',
                                             }}>
                                             {producto.disponible
                                                 ? 'Desactivar' : 'Activar'}
@@ -308,10 +311,11 @@ export default function Menu() {
                                         <button
                                             onClick={() =>
                                                 eliminarProducto(producto.id)}
+                                            className="ui-soft-btn"
                                             style={{
                                                 ...styles.accionBtn,
-                                                color: 'var(--text-muted)',
-                                                borderColor: 'var(--border-default)',
+                                                color: 'var(--color-danger-light)',
+                                                borderColor: 'color-mix(in srgb, var(--color-danger) 30%, transparent)',
                                             }}>
                                             Eliminar
                                         </button>
@@ -440,10 +444,11 @@ const styles = {
     },
     searchInput: {
         width: '100%',
+        minHeight: '40px',
         padding: '9px 14px 9px 36px',
         borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-elevated)',
+        backgroundColor: 'var(--bg-surface)',
         color: 'var(--text-primary)',
         fontSize: 'var(--text-sm)',
         fontFamily: 'var(--font-sans)',
@@ -503,7 +508,10 @@ const styles = {
         width: '100%',
         height: '160px',
         borderRadius: 'var(--radius-md)',
-        backgroundColor: 'var(--bg-elevated)',
+        background:
+            'radial-gradient(90% 90% at 20% 10%, var(--color-primary-10), transparent 60%), ' +
+            'radial-gradient(80% 80% at 90% 100%, var(--color-accent-10), transparent 60%), ' +
+            'var(--bg-elevated)',
         border: '1px solid var(--border-subtle)',
         display: 'flex',
         alignItems: 'center',
@@ -522,14 +530,15 @@ const styles = {
         gap: 'var(--space-2)',
     },
     productoNombre: {
-        fontSize: 'var(--text-base)',
-        fontWeight: 'var(--font-semibold)',
+        fontSize: 'var(--text-lg)',
+        lineHeight: 1.3,
+        fontWeight: 'var(--font-bold)',
         color: 'var(--text-primary)',
         margin: 0,
     },
     productoDesc: {
         fontSize: 'var(--text-sm)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         margin: 0,
         lineHeight: 1.5,
     },
@@ -540,6 +549,7 @@ const styles = {
         marginTop: 'var(--space-1)',
     },
     productoPrecio: {
+        fontVariantNumeric: 'tabular-nums',
         fontSize: 'var(--text-xl)',
         fontWeight: 'var(--font-bold)',
         background: 'var(--gradient-accent)',
@@ -555,15 +565,15 @@ const styles = {
     },
     accionBtn: {
         flex: 1,
+        minHeight: '32px',
         padding: '6px',
-        borderRadius: 'var(--radius-sm)',
+        borderRadius: 'var(--radius-md)',
         border: '1px solid',
         backgroundColor: 'transparent',
         fontSize: 'var(--text-xs)',
-        fontWeight: 'var(--font-medium)',
+        fontWeight: 'var(--font-semibold)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',
-        transition: 'all var(--transition-fast)',
     },
     vacio: {
         gridColumn: '1 / -1',
@@ -580,9 +590,10 @@ const styles = {
     },
     imagenBtn: {
         flex: 1,
+        minHeight: '32px',
         padding: '6px',
-        borderRadius: 'var(--radius-sm)',
-        border: '1px solid var(--color-primary)30',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid color-mix(in srgb, var(--color-primary-light) 35%, transparent)',
         backgroundColor: 'transparent',
         color: 'var(--color-primary-light)',
         fontSize: 'var(--text-xs)',

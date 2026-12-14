@@ -34,16 +34,22 @@ export default function Dashboard() {
                         <button
                             key={id}
                             onClick={() => setParams({ vista: id })}
+                            aria-pressed={vista === id}
+                            className={vista === id ? 'ui-chip is-active' : 'ui-chip'}
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 6,
+                                minHeight: 38,
                                 padding: '8px 16px',
                                 borderRadius: 999,
-                                border: '1px solid var(--border-default)',
+                                border: vista === id
+                                    ? '1px solid transparent'
+                                    : '1px solid var(--border-default)',
                                 background: vista === id
                                     ? 'var(--gradient-primary)'
-                                    : 'transparent',
+                                    : 'var(--bg-surface)',
+                                fontWeight: 600,
                                 color: vista === id
                                     ? 'white' : 'var(--text-secondary)',
                                 fontFamily: 'var(--font-sans)',

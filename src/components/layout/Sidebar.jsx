@@ -34,11 +34,22 @@ export default function Sidebar({ isMobile = false, abierto = true, onClose }) {
             ...styles.sidebar,
             transform: isMobile && !abierto
                 ? 'translateX(-100%)' : 'translateX(0)',
-            transition: 'transform 0.25s ease',
+            transition: 'transform 0.28s var(--ease-out)',
             zIndex: isMobile ? 200 : 'var(--z-sidebar)',
         }}>
             {/* Logo */}
-            <div style={styles.logo} onClick={() => navigate('/')}>
+            <div
+                style={styles.logo}
+                role="button"
+                tabIndex={0}
+                aria-label="Ir al inicio"
+                onClick={() => navigate('/')}
+                onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        navigate('/');
+                    }
+                }}>
                 <div style={styles.logoIcon}>M</div>
                 <div>
                     <p style={styles.logoName}>MORA</p>
@@ -47,7 +58,7 @@ export default function Sidebar({ isMobile = false, abierto = true, onClose }) {
             </div>
 
             {/* Nav */}
-            <nav style={styles.nav}>
+            <nav style={styles.nav} aria-label="Navegación principal">
                 {itemsFiltrados.map(item => {
                     const Icon = item.icon;
                     const active = location.pathname === item.path;
@@ -58,29 +69,15 @@ export default function Sidebar({ isMobile = false, abierto = true, onClose }) {
                                 navigate(item.path);
                                 onClose?.();
                             }}
+                            aria-current={active ? 'page' : undefined}
+                            className={active ? 'ui-nav-item is-active' : 'ui-nav-item'}
                             style={{
                                 ...styles.navItem,
                                 ...(active ? styles.navItemActive : {})
-                            }}
-                            onMouseEnter={e => {
-                                if (!active) {
-                                    e.currentTarget.style.backgroundColor =
-                                        'var(--bg-elevated)';
-                                    e.currentTarget.style.color =
-                                        'var(--text-primary)';
-                                }
-                            }}
-                            onMouseLeave={e => {
-                                if (!active) {
-                                    e.currentTarget.style.backgroundColor =
-                                        'transparent';
-                                    e.currentTarget.style.color =
-                                        'var(--text-secondary)';
-                                }
                             }}>
                             <Icon size={18} strokeWidth={active ? 2.5 : 1.8} />
                             <span>{item.label}</span>
-                            {active && <div style={styles.activeDot} />}
+                            {active && <span style={styles.activeBar} aria-hidden="true" />}
                         </button>
                     );
                 })}
@@ -107,20 +104,8 @@ export default function Sidebar({ isMobile = false, abierto = true, onClose }) {
 
                 <button
                     onClick={logout}
-                    style={styles.logoutBtn}
-                    onMouseEnter={e => {
-                        e.currentTarget.style.backgroundColor =
-                            'var(--color-danger-10)';
-                        e.currentTarget.style.color = 'var(--color-danger)';
-                        e.currentTarget.style.borderColor =
-                            'var(--color-danger)';
-                    }}
-                    onMouseLeave={e => {
-                        e.currentTarget.style.backgroundColor = 'transparent';
-                        e.currentTarget.style.color = 'var(--text-muted)';
-                        e.currentTarget.style.borderColor =
-                            'var(--border-default)';
-                    }}>
+                    className="ui-logout"
+                    style={styles.logoutBtn}>
                     <LogOut size={16} />
                     Cerrar sesión
                 </button>
@@ -134,6 +119,7 @@ const styles = {
         width: '240px',
         minHeight: '100vh',
         backgroundColor: 'var(--bg-surface)',
+        boxShadow: 'var(--shadow-sm)',
         borderRight: '1px solid var(--border-subtle)',
         display: 'flex',
         flexDirection: 'column',
@@ -146,7 +132,8 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '12px',
-        padding: '24px 20px',
+        height: '68px',
+        padding: '0 20px',
         borderBottom: '1px solid var(--border-subtle)',
         cursor: 'pointer',
     },
@@ -180,25 +167,20 @@ const styles = {
     },
     nav: {
         flex: 1,
-        padding: '12px',
+        padding: '16px 12px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '2px',
+        gap: '4px',
         overflowY: 'auto',
     },
     navItem: {
         display: 'flex',
         alignItems: 'center',
-        gap: '10px',
-        paddingTop: '10px',
-        paddingBottom: '10px',
-        paddingRight: '12px',
-        paddingLeft: '12px',
+        gap: '12px',
+        minHeight: '42px',
+        padding: '10px 12px',
         borderRadius: 'var(--radius-md)',
-        borderLeft: '2px solid transparent',
-        borderTop: 'none',
-        borderRight: 'none',
-        borderBottom: 'none',
+        border: 'none',
         backgroundColor: 'transparent',
         color: 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
@@ -207,23 +189,22 @@ const styles = {
         cursor: 'pointer',
         textAlign: 'left',
         width: '100%',
-        transition: 'all var(--transition-fast)',
+        transition: 'background-color 160ms ease, color 160ms ease',
         position: 'relative',
     },
     navItemActive: {
-        backgroundColor: 'var(--color-primary-10)',
-        color: 'var(--color-primary-light)',
+        background: 'var(--sidebar-active-bg)',
+        color: 'var(--text-primary)',
         fontWeight: 'var(--font-semibold)',
-        borderLeft: '2px solid var(--color-primary)',
-        paddingLeft: '10px',
     },
-    activeDot: {
-        width: '6px',
-        height: '6px',
-        borderRadius: '50%',
+    activeBar: {
+        position: 'absolute',
+        left: '-12px',
+        top: '8px',
+        bottom: '8px',
+        width: '3px',
+        borderRadius: '0 3px 3px 0',
         background: 'var(--gradient-primary)',
-        marginLeft: 'auto',
-        flexShrink: 0,
     },
     sidebarFooter: {
         padding: '16px 12px',
@@ -236,14 +217,15 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '10px',
-        padding: '8px',
+        padding: '10px',
         borderRadius: 'var(--radius-md)',
         backgroundColor: 'var(--bg-elevated)',
+        border: '1px solid var(--border-subtle)',
     },
     userAvatar: {
         width: '32px',
         height: '32px',
-        borderRadius: 'var(--radius-sm)',
+        borderRadius: '50%',
         background: 'var(--gradient-accent)',
         display: 'flex',
         alignItems: 'center',
@@ -266,6 +248,8 @@ const styles = {
     userRole: {
         color: 'var(--text-muted)',
         fontSize: 'var(--text-xs)',
+        fontWeight: 'var(--font-semibold)',
+        letterSpacing: '0.6px',
         margin: 0,
     },
     themeRow: {
@@ -283,15 +267,17 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
+        minHeight: '40px',
         padding: '8px 12px',
         borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border-default)',
         backgroundColor: 'transparent',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
+        fontWeight: 'var(--font-medium)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',
         width: '100%',
-        transition: 'all var(--transition-fast)',
+        transition: 'background-color 160ms ease, color 160ms ease, border-color 160ms ease',
     },
 };

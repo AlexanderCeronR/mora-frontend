@@ -152,9 +152,10 @@ export default function LlamadosAviso() {
     const restantes = llamados.length - visibles.length;
 
     return (
-        <div style={styles.pila}>
+        <>
             <button
                 onClick={alternarSonido}
+                className="ui-icon-btn"
                 aria-label={sonido
                     ? 'Silenciar avisos de llamados'
                     : 'Activar sonido de avisos de llamados'}
@@ -164,6 +165,8 @@ export default function LlamadosAviso() {
                     ? <Volume2 size={16} />
                     : <VolumeX size={16} />}
             </button>
+
+            <div style={styles.pila}>
 
             {visibles.map(l => (
                 <div key={l.id} style={styles.card} role="alert">
@@ -188,15 +191,16 @@ export default function LlamadosAviso() {
                     +{restantes} llamado{restantes > 1 ? 's' : ''} más
                 </p>
             )}
-        </div>
+            </div>
+        </>
     );
 }
 
 const styles = {
     pila: {
         position: 'fixed',
-        top: '72px',
-        right: '12px',
+        top: '80px',
+        right: '16px',
         width: 'min(360px, calc(100vw - 24px))',
         display: 'flex',
         flexDirection: 'column',
@@ -206,18 +210,22 @@ const styles = {
         pointerEvents: 'none',
     },
     sonidoBtn: {
-        width: '34px',
-        height: '34px',
+        /* fijo en la franja del encabezado, a la derecha */
+        position: 'fixed',
+        top: '16px',
+        right: '16px',
+        zIndex: 95,
+        width: '36px',
+        height: '36px',
         borderRadius: '50%',
         border: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-elevated)',
+        backgroundColor: 'var(--bg-surface)',
         color: 'var(--text-secondary)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         cursor: 'pointer',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
-        pointerEvents: 'auto',
+        boxShadow: 'var(--shadow-sm)',
     },
     card: {
         width: '100%',
@@ -226,10 +234,11 @@ const styles = {
         alignItems: 'center',
         gap: '10px',
         padding: '10px 12px',
-        borderRadius: '12px',
+        borderRadius: 'var(--radius-lg)',
         border: '1px solid var(--color-warning)',
-        backgroundColor: 'var(--bg-elevated)',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+        backgroundColor: 'var(--bg-surface)',
+        boxShadow: 'var(--shadow-xl)',
+        animation: 'slideIn 260ms var(--ease-out)',
         pointerEvents: 'auto',
     },
     icono: {
@@ -265,7 +274,7 @@ const styles = {
         color: '#000',
         fontSize: '12px',
         fontWeight: 600,
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: 'var(--font-sans)',
         cursor: 'pointer',
         flexShrink: 0,
     },

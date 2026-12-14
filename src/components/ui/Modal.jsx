@@ -1,12 +1,16 @@
+import { X } from 'lucide-react';
+
 export default function Modal({ title, children, onClose, footer }) {
     return (
         <div
             onClick={onClose}
+            className="ui-overlay"
             style={{
                 position: 'fixed',
                 inset: 0,
-                backgroundColor: 'rgba(0,0,0,0.7)',
-                backdropFilter: 'blur(4px)',
+                backgroundColor: 'var(--overlay-bg)',
+                backdropFilter: 'blur(6px)',
+                WebkitBackdropFilter: 'blur(6px)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -15,6 +19,9 @@ export default function Modal({ title, children, onClose, footer }) {
             }}>
             <div
                 onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                className="ui-modal"
                 style={{
                     backgroundColor: 'var(--bg-surface)',
                     border: '1px solid var(--border-default)',
@@ -38,7 +45,8 @@ export default function Modal({ title, children, onClose, footer }) {
                 }}>
                     <h2 style={{
                         fontSize: 'var(--text-xl)',
-                        fontWeight: 'var(--font-semibold)',
+                        fontWeight: 'var(--font-bold)',
+                        letterSpacing: '-0.01em',
                         color: 'var(--text-primary)',
                         margin: 0,
                     }}>
@@ -47,16 +55,21 @@ export default function Modal({ title, children, onClose, footer }) {
                     <button
                         onClick={onClose}
                         aria-label="Cerrar"
+                        className="ui-icon-btn"
                         style={{
-                            background: 'none',
-                            border: 'none',
+                            width: '36px',
+                            height: '36px',
+                            flexShrink: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: 'var(--radius-md)',
+                            background: 'transparent',
+                            border: '1px solid var(--border-subtle)',
                             color: 'var(--text-muted)',
                             cursor: 'pointer',
-                            fontSize: '20px',
-                            padding: '4px',
-                            lineHeight: 1,
                         }}>
-                        ✕
+                        <X size={18} />
                     </button>
                 </div>
 
@@ -74,7 +87,7 @@ export default function Modal({ title, children, onClose, footer }) {
                         gap: 'var(--space-3)',
                         justifyContent: 'flex-end',
                         flexWrap: 'wrap',
-                        paddingTop: 'var(--space-2)',
+                        paddingTop: 'var(--space-4)',
                         borderTop: '1px solid var(--border-subtle)',
                     }}>
                         {footer}

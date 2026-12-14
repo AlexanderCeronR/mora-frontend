@@ -374,7 +374,7 @@ const styles = {
     kpiGrid: {
         display: 'grid',
         gridTemplateColumns:
-            'repeat(auto-fill, minmax(min(100%, 200px), 1fr))',
+            'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
         gap: 'var(--space-4)',
     },
     kpiCard: {
@@ -392,6 +392,7 @@ const styles = {
         flexShrink: 0,
     },
     kpiValor: {
+        fontVariantNumeric: 'tabular-nums',
         fontSize: 'var(--text-2xl)',
         fontWeight: 'var(--font-bold)',
         margin: 0,
@@ -399,10 +400,11 @@ const styles = {
     },
     kpiLabel: {
         fontSize: 'var(--text-xs)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         margin: '2px 0 0 0',
+        fontWeight: 'var(--font-semibold)',
         textTransform: 'uppercase',
-        letterSpacing: '0.4px',
+        letterSpacing: '0.8px',
     },
     mainGrid: {
         display: 'grid',

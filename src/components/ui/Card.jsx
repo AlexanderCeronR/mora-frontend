@@ -4,31 +4,20 @@ export default function Card({
     onClick,
     hoverable = false
 }) {
+    const interactiva = Boolean(onClick || hoverable);
+
     return (
         <div
             onClick={onClick}
+            className={interactiva ? 'ui-card is-hoverable' : 'ui-card'}
             style={{
                 backgroundColor: 'var(--bg-surface)',
                 border: '1px solid var(--border-subtle)',
                 borderRadius: 'var(--radius-lg)',
                 padding: 'var(--space-5)',
-                transition: 'all var(--transition-fast)',
-                cursor: onClick || hoverable ? 'pointer' : 'default',
+                transition: 'transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 220ms ease',
+                cursor: interactiva ? 'pointer' : 'default',
                 ...extraStyle
-            }}
-            onMouseEnter={e => {
-                if (hoverable || onClick) {
-                    e.currentTarget.style.borderColor = 'var(--border-default)';
-                    e.currentTarget.style.transform = 'translateY(-1px)';
-                    e.currentTarget.style.boxShadow = 'var(--shadow-md)';
-                }
-            }}
-            onMouseLeave={e => {
-                if (hoverable || onClick) {
-                    e.currentTarget.style.borderColor = 'var(--border-subtle)';
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = 'none';
-                }
             }}>
             {children}
         </div>

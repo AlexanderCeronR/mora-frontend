@@ -487,7 +487,7 @@ const styles = {
     },
     kpiGrid: {
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
         gap: 'var(--space-4)',
     },
     kpiCard: {
@@ -511,10 +511,12 @@ const styles = {
     },
     kpiLabel: {
         fontSize: 'var(--text-sm)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         fontWeight: 'var(--font-medium)',
     },
     kpiValor: {
+        fontVariantNumeric: 'tabular-nums',
+        letterSpacing: '-0.01em',
         fontSize: 'var(--text-3xl)',
         fontWeight: 'var(--font-bold)',
         margin: 0,
@@ -522,7 +524,7 @@ const styles = {
     },
     graficasGrid: {
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
         gap: 'var(--space-4)',
     },
     graficaCard: {

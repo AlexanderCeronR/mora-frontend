@@ -213,6 +213,7 @@ export default function Caja() {
                         <button
                             key={t}
                             onClick={() => setVista(t)}
+                            className={vista === t ? 'ui-tab is-active' : 'ui-tab'}
                             style={{
                                 ...styles.tab,
                                 ...(vista === t ? styles.tabActive : {})
@@ -354,6 +355,7 @@ export default function Caja() {
                                                     pago.id,
                                                     pago.numeroFactura
                                                 )}
+                                                className="ui-soft-btn"
                                                 style={styles.downloadBtn}>
                                                 <Download size={12} />
                                                 Factura
@@ -470,7 +472,7 @@ const styles = {
     kpiGrid: {
         display: 'grid',
         gridTemplateColumns:
-            'repeat(auto-fill, minmax(min(100%, 200px), 1fr))',
+            'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
         gap: 'var(--space-4)',
     },
     kpiCard: {
@@ -488,6 +490,7 @@ const styles = {
         flexShrink: 0,
     },
     kpiValor: {
+        fontVariantNumeric: 'tabular-nums',
         fontSize: 'var(--text-2xl)',
         fontWeight: 'var(--font-bold)',
         color: 'var(--text-primary)',
@@ -496,10 +499,11 @@ const styles = {
     },
     kpiLabel: {
         fontSize: 'var(--text-xs)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)',
         margin: '2px 0 0 0',
+        fontWeight: 'var(--font-semibold)',
         textTransform: 'uppercase',
-        letterSpacing: '0.4px',
+        letterSpacing: '0.8px',
     },
     metodosRow: {
         display: 'flex',
@@ -741,11 +745,13 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
+        minHeight: '30px',
         padding: '4px 10px',
-        borderRadius: 'var(--radius-sm)',
-        border: '1px solid var(--border-default)',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid color-mix(in srgb, var(--color-primary-light) 35%, transparent)',
         backgroundColor: 'transparent',
         color: 'var(--color-primary-light)',
+        fontWeight: 'var(--font-semibold)',
         fontSize: 'var(--text-xs)',
         fontFamily: 'var(--font-sans)',
         cursor: 'pointer',

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CheckCircle2, XCircle, Info, AlertTriangle } from 'lucide-react';
 
 let toastListeners = [];
 
@@ -23,48 +24,74 @@ export default function ToastContainer() {
     }, []);
 
     const colors = {
-        success: { bg: 'rgba(34,197,94,0.1)', border: 'var(--color-success)', icon: '✓' },
-        error:   { bg: 'rgba(224,84,84,0.1)', border: 'var(--color-danger)', icon: '✕' },
-        info:    { bg: 'rgba(68,49,153,0.1)', border: 'var(--color-primary)', icon: 'ℹ' },
-        warning: { bg: 'rgba(245,158,11,0.1)', border: 'var(--color-warning)', icon: '⚠' },
+        success: { color: 'var(--color-success)', bg: 'var(--color-success-10)', Icon: CheckCircle2 },
+        error:   { color: 'var(--color-danger)',  bg: 'var(--color-danger-10)',  Icon: XCircle },
+        info:    { color: 'var(--color-primary-light)', bg: 'var(--color-primary-10)', Icon: Info },
+        warning: { color: 'var(--color-warning)', bg: 'var(--color-warning-10)', Icon: AlertTriangle },
     };
 
     return (
-        <div style={{
-            position: 'fixed',
-            bottom: '24px',
-            right: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            zIndex: 'var(--z-toast)',
-        }}>
+        <div
+            aria-live="polite"
+            style={{
+                position: 'fixed',
+                bottom: '24px',
+                right: '24px',
+                left: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                zIndex: 'var(--z-toast)',
+                maxWidth: 'calc(100vw - 32px)',
+            }}>
             {toasts.map(toast => {
                 const c = colors[toast.type] || colors.success;
+                const Icon = c.Icon;
                 return (
-                    <div key={toast.id} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        padding: '12px 16px',
-                        backgroundColor: c.bg,
-                        border: `1px solid ${c.border}`,
-                        borderRadius: 'var(--radius-md)',
-                        boxShadow: 'var(--shadow-lg)',
-                        backdropFilter: 'blur(8px)',
-                        minWidth: '280px',
-                        animation: 'slideIn 0.2s ease',
-                    }}>
-                        <span style={{
-                            color: c.border,
-                            fontWeight: 'bold',
-                            fontSize: '16px'
+                    <div
+                        key={toast.id}
+                        role={toast.type === 'error' ? 'alert' : 'status'}
+                        style={{
+                            position: 'relative',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '12px',
+                            padding: '12px 16px 12px 18px',
+                            backgroundColor: 'var(--bg-surface)',
+                            border: '1px solid var(--border-default)',
+                            borderRadius: 'var(--radius-lg)',
+                            boxShadow: 'var(--shadow-xl)',
+                            minWidth: 'min(300px, calc(100vw - 32px))',
+                            maxWidth: '420px',
+                            animation: 'slideIn 260ms var(--ease-out)',
                         }}>
-                            {c.icon}
+                        <span style={{
+                            position: 'absolute',
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: '4px',
+                            backgroundColor: c.color,
+                        }} />
+                        <span style={{
+                            width: '30px',
+                            height: '30px',
+                            borderRadius: '50%',
+                            backgroundColor: c.bg,
+                            color: c.color,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                        }}>
+                            <Icon size={17} />
                         </span>
                         <span style={{
                             color: 'var(--text-primary)',
                             fontSize: 'var(--text-sm)',
+                            fontWeight: 'var(--font-medium)',
+                            lineHeight: 1.45,
                         }}>
                             {toast.message}
                         </span>

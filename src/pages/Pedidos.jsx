@@ -106,7 +106,21 @@ export default function Pedidos() {
                     notificados.push(p.id);
                     cambio = true;
                 });
-                    // Llamados de clientes: ADMIN y SUPERVISOR ven todos, MESERO solo los suyos
+                if (cambio) {
+                    localStorage.setItem(
+                        NOTIF_KEY,
+                        JSON.stringify(notificados.slice(-200))
+                    );
+                }
+            } catch {
+                // silencioso
+            }
+        };
+        const interval = setInterval(revisar, 15000);
+        return () => clearInterval(interval);
+    }, [usuario?.rol, usuario?.nombre]);
+
+    // Llamados de clientes: ADMIN y SUPERVISOR ven todos, MESERO solo los suyos
     useEffect(() => {
         if (!puedeVerLlamados) return;
         const revisar = async () => {
@@ -124,20 +138,6 @@ export default function Pedidos() {
         const interval = setInterval(revisar, 10000);
         return () => clearInterval(interval);
     }, [puedeVerLlamados, usuario?.rol, usuario?.id]);
-
-                if (cambio) {
-                    localStorage.setItem(
-                        NOTIF_KEY,
-                        JSON.stringify(notificados.slice(-200))
-                    );
-                }
-            } catch {
-                // silencioso
-            }
-        };
-        const interval = setInterval(revisar, 15000);
-        return () => clearInterval(interval);
-    }, [usuario?.rol, usuario?.nombre]);
 
     const cargarDatos = async () => {
         try {

@@ -211,9 +211,17 @@ export default function ClienteMenu() {
         }
     };
 
-    const ocultarCalificacion = () => {
+        const ocultarCalificacion = async () => {
         try { localStorage.setItem(`${tokenKey}_cal`, '1'); } catch {}
         setCalOculta(true);
+        try {
+            const token = localStorage.getItem(tokenKey);
+            await axiosClient.post(
+                `/publico/pedido/${token}/calificacion/omitir`
+            );
+        } catch {
+            // silencioso: el cliente no debe notar el registro
+        }
     };
 
     const productosFiltrados = productos.filter(p =>
@@ -575,7 +583,8 @@ export default function ClienteMenu() {
                         </div>
 
                         {/* Calificación (opcional, solo pedidos pagados) */}
-                        {estadoPedido?.estado === 'PAGADO' && !calOculta && (
+                        {estadoPedido?.estado === 'PAGADO' && !calOculta
+                        && !estadoPedido?.calificacionOmitida && (
                             estadoPedido?.calificado ? (
                                 <p style={styles.calGracias}>
                                     Gracias por calificarnos.
